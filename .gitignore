@@ -25,7 +25,9 @@ venv/
 !/models/README.md
 
 # Training logs
-/results/raw/
+/results/*
+!/results/.gitkeep
+/slurm-*.out
 runs/
 wandb/
 

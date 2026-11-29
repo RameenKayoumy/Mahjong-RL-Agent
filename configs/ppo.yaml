@@ -1,2 +1,19 @@
-# Add PPO settings when the training pipeline is implemented.
-{}
+# Settings omitted here use the same defaults as mahjong_rl.config.Config.
+seed: 42
+game: {env_id: no_red_4p, round_mode: single}
+width: 64
+updates: 100
+num_envs: 2
+rollout_length: 128
+minibatch: 64
+epochs: 3
+snapshot_every: 5
+pool_size: 4
+checkpoint_every: 1
+eval_every: 10
+eval_deals: 2
+curriculum:
+  - start: 1
+    weights: {random: 0.2, rule: 0.5, current: 0.15, recent: 0.15}
+  - start: 11
+    weights: {random: 0.1, rule: 0.35, current: 0.1, recent: 0.25, older: 0.2}
