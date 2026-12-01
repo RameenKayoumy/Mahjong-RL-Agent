@@ -9,6 +9,7 @@ import numpy as np
 import optax
 
 from mahjong_rl.agents.neural_agent import discard_ids, distribution, forward
+from mahjong_rl.agents.controllers import BASELINES
 from mahjong_rl.evaluation.evaluate import evaluate
 from mahjong_rl.logging import write_csv
 from mahjong_rl.simulation import NETWORK, RULE, Player, simulator
@@ -32,13 +33,14 @@ def discard_quality(logp, mask, actions, features, weight):
                       (include * (logp.argmax(-1) == actions)).sum()])
 
 
-def collect(cfg, games, path):
+def collect(cfg, games, path, *, teacher="hard"):
     if games < 2 or Path(path).exists():
         raise ValueError("Use at least two games and a fresh dataset path")
+    controller = Player(BASELINES[teacher])
     sim = simulator(cfg.game, cfg.candidate_head, cfg.ukeire)
     buffers = []
     for start in range(0, games, cfg.num_envs):
-        tables = [(cfg.seed + i, 0, [Player(RULE)] * 4)
+        tables = [(cfg.seed + i, 0, [controller] * 4)
                   for i in range(start, min(start + cfg.num_envs, games))]
         for ep in sim.play_many(tables, cfg.num_envs, demonstrations=True):
             t = ep.trace
@@ -46,7 +48,7 @@ def collect(cfg, games, path):
             buffers.append(dict(**{k: v[valid] for k, v in t["x"].items()}, mask=t["mask"][valid],
                                 action=t["action"][valid], game_id=np.full(valid.sum(), ep.seed, np.int64)))
     data = jax.tree.map(lambda *xs: np.concatenate(xs), *buffers)
-    meta = dict(ck.specification(cfg), kind="demonstrations", config=asdict(cfg), games=games)
+    meta = dict(ck.specification(cfg), kind="demonstrations", config=asdict(cfg), games=games, teacher=teacher)
     ck.write_archive(path, meta, data)
     print(f"Wrote {len(data['action'])} visible observations and rule actions from {games} games to {path}")
 
@@ -134,7 +136,7 @@ def clone(cfg, data_path, path):
     if cfg.candidate_head:
         p = best_params
     ck.save(path, cfg, {"current": p}, kind="bc",
-            info=dict(dataset=str(data_path), train_games=len(np.unique(gids[fit])),
+            info=dict(dataset=str(data_path), teacher=meta.get("teacher", "hard"), train_games=len(np.unique(gids[fit])),
                       validation_games=len(np.unique(gids[val])),
                       selected_epoch=best_epoch if cfg.candidate_head else cfg.epochs))
     write_csv(path.with_suffix(".metrics.csv"), log)

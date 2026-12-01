@@ -2,6 +2,37 @@
 import jax
 import jax.numpy as jnp
 from mahjax import Action, Tile, rule_based_player as act
+from mahjax.mahjong_4p.players import PRIORITY_MASK
+
+from mahjong_rl.agents.ukeire import improving_copies
+
+
+def ukeire_tiebreak(obs, mask, original):
+    """Refine a hard-bot discard only on a strict pre-tenpai improvement in width."""
+    ids = jnp.arange(mask.size)
+    discard = (ids < Tile.NUM_TILE_TYPE_WITH_RED) | (ids == Action.TSUMOGIRI)
+    physical = jnp.where(ids == Action.TSUMOGIRI, obs["last_draw"], ids).clip(0, 36)
+    kind = Tile.to_tile_type(physical)
+    detail = obs["discard_shanten"]
+    opened = (obs["melds"][0, 0] >= 0).any()
+    distance = jnp.where(opened, detail[:, 0], detail.min(axis=1))
+    legal = mask & discard
+    minimum = jnp.min(jnp.where(legal, distance[kind], 99))
+    fastest = legal & (distance[kind] == minimum)
+    eligible = (obs["is_discard_node"] & ~obs["riichi"].any() & (minimum > 0)
+                & fastest[original] & (fastest.sum() > 1))
+
+    def refine():
+        counts = improving_copies(obs["hand"].astype(jnp.int32), obs["tiles_seen"], distance, True)
+        widths = jnp.where(fastest, counts[kind], -1)
+        widest = widths == widths.max()
+        # Among widest alternatives retain MahJax's outside-tile priority and draw convention.
+        alternative = jnp.argmax(jnp.where(widest, PRIORITY_MASK[kind], -1))
+        alternative = jnp.where((alternative == obs["last_draw"]) & mask[Action.TSUMOGIRI],
+                                Action.TSUMOGIRI, alternative)
+        return jnp.where(widest[original], original, alternative).astype(jnp.int32)
+
+    return jax.lax.cond(eligible, refine, lambda: jnp.int32(original))
 
 
 def _closed_action(obs, mask, tile_cost, key):
