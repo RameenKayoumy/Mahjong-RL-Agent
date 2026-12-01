@@ -1,5 +1,5 @@
 """Supervised warm starts from complete, game-disjoint rule-based demonstrations."""
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from pathlib import Path
 import json
 
@@ -8,7 +8,8 @@ import jax.numpy as jnp
 import numpy as np
 import optax
 
-from mahjong_rl.agents.neural_agent import discard_ids, distribution, forward
+from mahjong_rl.agents.neural_agent import UKEIRE_ENCODER, discard_ids, distribution, forward
+from mahjong_rl.agents.ukeire import pre_tenpai_ukeire
 from mahjong_rl.agents.controllers import BASELINES
 from mahjong_rl.evaluation.evaluate import evaluate
 from mahjong_rl.logging import write_csv
@@ -61,6 +62,35 @@ def validation_mask(game_ids, rng):
     return np.isin(game_ids, games[:max(1, len(games) // 10)])
 
 
+@jax.jit
+def _ukeire_batch(rows, discard_nodes):
+    return jax.lax.map(lambda pair: pre_tenpai_ukeire(*pair), (rows, discard_nodes))
+
+
+def reconstruct_ukeire(features):
+    """Recover the online feature from public-discard-candidates-v1 observations."""
+    rows = features["discards"]
+    # The final board scalar in this encoder is the observed is_discard_node flag.
+    nodes = features["board"][:, -1].astype(bool)
+    return np.concatenate([np.asarray(_ukeire_batch(rows[i:i+256], nodes[i:i+256]))
+                           for i in range(0, len(rows), 256)])
+
+
+def demonstration_features(cfg, archive, meta, rows=slice(None)):
+    """Validate the stored encoder, then load exactly the student's public inputs."""
+    stored_ukeire = meta["encoder"] == UKEIRE_ENCODER
+    source_cfg = replace(cfg, ukeire=stored_ukeire) if cfg.candidate_head else cfg
+    ck.validate(meta, source_cfg)
+    if meta["kind"] != "demonstrations" or meta["config"]["game"] != asdict(cfg.game):
+        raise ValueError("Demonstration format or table rules differ")
+    keys = simulator(cfg.game, cfg.candidate_head, cfg.ukeire).features
+    features = {k: archive[k][rows] for k in keys if k != "ukeire" or stored_ukeire}
+    if cfg.ukeire and not stored_ukeire:
+        print("Reconstructing public ukeire counts for the archived decisions.", flush=True)
+        features["ukeire"] = reconstruct_ukeire(features)
+    return features
+
+
 def clone(cfg, data_path, path):
     path = Path(path)
     if path.exists():
@@ -68,10 +98,8 @@ def clone(cfg, data_path, path):
     sim = simulator(cfg.game, cfg.candidate_head, cfg.ukeire)
     with np.load(data_path, allow_pickle=False) as f:
         meta = json.loads(str(f["manifest"]))
-        ck.validate(meta, cfg)
-        if meta["kind"] != "demonstrations" or meta["config"]["game"] != asdict(cfg.game):
-            raise ValueError("Demonstration format or table rules differ")
-        data = dict(x={k: f[k] for k in sim.features}, action=f["action"], mask=f["mask"])
+        features = demonstration_features(cfg, f, meta)
+        data = dict(x=features, action=f["action"], mask=f["mask"])
         gids = f["game_id"]
     actions, masks = data["action"], data["mask"]
     if (len(gids) != len(actions) or masks.shape != (len(actions), sim.actions)

@@ -106,8 +106,8 @@ def candidate_scores(p, features, mask, h, ukeire=None):
     return (hidden @ p["discard_out"])[..., 0]
 
 
-def forward(p, x, mask):
-    """Accept one observation or arbitrary leading batch dimensions."""
+def shared_latent(p, x, mask):
+    """Frozen public board and event representation shared by the actor and critic."""
     ev, meld = x["events"].astype(jnp.int32), x["melds"].astype(jnp.int32)
     events = jnp.concatenate([p["actions"][ev[..., 1] + 1], jax.nn.one_hot(ev[..., 0], 4),
                               jax.nn.one_hot(ev[..., 2], 2)], -1)
@@ -117,7 +117,12 @@ def forward(p, x, mask):
     inputs = jnp.concatenate([x["board"], mask, events.reshape((*prefix, -1)),
                               sets.reshape((*prefix, -1))], -1)
     h = jnp.tanh(inputs @ p["w1"] + p["b1"])
-    h = jnp.tanh(h @ p["w2"] + p["b2"])
+    return jnp.tanh(h @ p["w2"] + p["b2"])
+
+
+def forward(p, x, mask):
+    """Accept one observation or arbitrary leading batch dimensions."""
+    h = shared_latent(p, x, mask)
     logits = h @ p["pi"] + p["bp"]
     if "discard_w" in p:
         logits = logits.at[..., discard_ids()].add(candidate_scores(p, x["discards"], mask, h, x.get("ukeire")))

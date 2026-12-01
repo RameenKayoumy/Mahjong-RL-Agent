@@ -78,7 +78,28 @@ def minibatches(count, size, rng):
         yield np.pad(ids, (0, size - len(ids)), mode="edge"), valid
 
 
-def optimize(rows, params, opt_state, reference, rng, cfg, update, *, update_number):
+@jax.jit
+def choice_probabilities(params, x, mask):
+    return jnp.exp(distribution(forward(params, x, mask)[0], mask))
+
+
+def choice_shift(before, after, x, mask):
+    """Full-distribution movement on genuine choices, holding observations fixed."""
+    indices = np.flatnonzero(mask.sum(axis=1) > 1)
+    tv_sum, switches = 0., 0
+    for start in range(0, len(indices), 256):
+        idx = indices[start:start + 256]
+        n = len(idx)
+        idx = np.pad(idx, (0, 256 - n), mode="edge")
+        inputs = {k: a[idx] for k, a in x.items()}
+        p = np.asarray(choice_probabilities(before, inputs, mask[idx]))[:n]
+        q = np.asarray(choice_probabilities(after, inputs, mask[idx]))[:n]
+        tv_sum += float(np.abs(p - q).sum()) / 2
+        switches += int((p.argmax(1) != q.argmax(1)).sum())
+    return len(indices), tv_sum / max(1, len(indices)), switches / max(1, len(indices))
+
+
+def optimize(rows, params, opt_state, reference, rng, cfg, update, *, update_number, measure_choices=False):
     batch = jax.tree.map(lambda *xs: np.concatenate(xs), *rows)
     adv = batch["adv"]
     n = len(adv)
@@ -99,6 +120,9 @@ def optimize(rows, params, opt_state, reference, rng, cfg, update, *, update_num
     delta = optax.tree.norm(jax.tree.map(lambda a, b: a - b, params, initial))
     stats = dict(diagnostics, **{k: float(v / (n * cfg.epochs)) for k, v in sums.items()},
                  parameter_delta=float(delta), decisions=n)
+    if measure_choices:
+        stats["choice_count"], stats["update_choice_tv"], stats["update_choice_top_changed"] = choice_shift(
+            initial, params, batch["x"], batch["mask"])
     if "ukeire_w" in params:
         stats["ukeire_weight_norm"] = float(jnp.linalg.norm(params["ukeire_w"]))
     if not np.isfinite(list(stats.values())).all():

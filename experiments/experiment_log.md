@@ -1,4 +1,13 @@
 # Experiment log
 
-| Date | Agent | Configuration | Seed | Results |
-| --- | --- | --- | --- | --- |
+The detailed protocols, effect estimates and uncertainty intervals are in the [experiment record](../docs/EXPERIMENTS.md). The [research roadmap](../docs/RESEARCH_ROADMAP.md) tracks the next decisions.
+
+| Completed (2026, local dates) | Comparison | Where to find the result |
+|---|---|---|
+| Nov 22 | CPU reference, bot calibration and small hard-bot clone | [Scratch baseline](../docs/EXPERIMENTS.md#completed-cpu-reference-experiment) · [Tier calibration](../docs/EXPERIMENTS.md#scripted-opponent-calibration) · [Laptop pilot](../docs/EXPERIMENTS.md#laptop-pilot-and-transfer-to-a-gpu) |
+| Nov 23 | Flat 9,500-update agent, structured clone, fixed opponents versus league, and structured league through 10,000 updates | [Discard intervention](../docs/EXPERIMENTS.md#discard-focused-pilot-at-ppo-update-20) · [Long-run audit](../results/discard-10000-audit/fresh-pair.csv) |
+| Nov 26–27 | Fixed, weak and scheduled teacher penalties. Discard/call hybrid evaluation | [Teacher penalty](../docs/EXPERIMENTS.md#teacher-penalty-comparison-at-update-460) · [Hybrid evaluation](../docs/EXPERIMENTS.md#discard-only-turns-and-other-decisions) |
+| Nov 28–29 | Ukeire as a PPO actor input, four-table CPU/GPU timing, and the 460-to-800 extension | [Feature, budget and timing comparisons](../docs/EXPERIMENTS.md#pre-tenpai-ukeire-comparison) |
+| Nov 30–Dec 1 | Ukeire teacher, demonstration transfer and four-clone teacher-by-feature comparison | [Teacher and clone](../docs/EXPERIMENTS.md#teacher-result-and-the-clone-transfer-test) · [Four-clone results](../docs/EXPERIMENTS.md#stronger-teacher-clone-without-explicit-ukeire) |
+| Nov 30–Dec 1 | PPO from the stronger clone, seeds 42–44, and the held-out confirmation for seeds 43–44 | [Replication](../docs/EXPERIMENTS.md#does-ppo-improve-the-stronger-clone-across-training-seeds) · [Frozen confirmation](../docs/EXPERIMENTS.md#frozen-ppo-confirmation-on-4096-new-deals) |
+| Dec 1 | Full-hand versus bootstrapped returns and the offline public-information critic | [Matched lambda comparison and critic probe](../docs/EXPERIMENTS.md#run-the-return-estimator-and-critic-experiments) |

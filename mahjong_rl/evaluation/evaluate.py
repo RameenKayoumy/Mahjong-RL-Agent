@@ -16,7 +16,7 @@ def resolve(selector, cfg):
     return Player(NETWORK, params)
 
 
-def evaluate(cfg, candidate, opponent, deals, seed, *, sim=None):
+def evaluate(cfg, candidate, opponent, deals, seed, *, sim=None, on_episode=None):
     if deals < 1 or seed < 0:
         raise ValueError("Evaluation needs a positive deal count and a nonnegative seed")
     needs_candidates = any(p.params is not None and "discard_w" in p.params
@@ -34,6 +34,8 @@ def evaluate(cfg, candidate, opponent, deals, seed, *, sim=None):
     rows = []
     # Fill larger GPU batches across deals while retaining the published deal/seat order.
     for wave in batched(tables(), max(4, cfg.num_envs)):
-        rows.extend(game_row(ep, cfg.game, cfg.reward, cfg.score_scale)
-                    for ep in sim.play_many(wave, cfg.num_envs))
+        for ep in sim.play_many(wave, cfg.num_envs):
+            rows.append(game_row(ep, cfg.game, cfg.reward, cfg.score_scale))
+            if on_episode is not None:
+                on_episode(ep)
     return summarize(rows), rows

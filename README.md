@@ -4,9 +4,7 @@ Four-player Japanese Riichi Mahjong reinforcement learning for CMPSC 291K at UC 
 
 ## Windows quick start
 
-The [ukeire experiment](docs/TRAINING_GUIDE.md#train-the-ukeire-experiment) tests whether counting improving draws helps the policy beat three hard bots. The guide includes the Windows training, resume and matched evaluation commands.
-
-Both teacher-penalty runs reached update 460. The scheduled policy gained an estimated 32 points per hand over the fixed-penalty control on 512 reserved deals, with a paired 95% interval of −102 to +163. [Experiment record](docs/EXPERIMENTS.md#teacher-penalty-comparison-at-update-460) · [Reproduction commands](docs/TRAINING_GUIDE.md#continue-the-teacher-penalty-experiment)
+The strongest clone learned from a scripted teacher that uses ukeire to choose among equally fast discards. Two frozen PPO policies then gained an average of 37.55 points per hand over that clone against three hard bots on 4,096 fresh deals (paired 95% interval +0.28 to +74.51). The current research question is whether improving the critic helps PPO gain more. [Research findings](docs/EXPERIMENTS.md#findings-through-december-1-2026) · [Research roadmap](docs/RESEARCH_ROADMAP.md)
 
 The discard-focused league reached 10,000 PPO updates. See the [experiment record](docs/EXPERIMENTS.md), [CPU training guide](docs/TRAINING_GUIDE.md), and [GPU guide](docs/CLUSTER.md). To start a separate 20-update session on this machine using the saved clone:
 
@@ -27,7 +25,7 @@ python -m scripts.train_ppo --config configs/ppo.yaml --run models/scratch
 
 The reference run uses MahJax 0.3.3, `no_red_4p`, single hands, 64-wide hidden layers and two concurrent CPU games. It rotates the learning seat, saves after every update and evaluates periodically. First use compiles JAX kernels. For a two-update check, use `--config configs/smoke.yaml --run models/first-smoke` instead.
 
-To train specifically against scripted opponents, run `python -m scripts.train_ppo --config configs/heuristic_curriculum.yaml --run models/bot-curriculum`. This preset evaluates easy, medium and hard bots separately. Hard uses the original MahJax rule-based opponent. [Bot strategies and evaluation commands](docs/TRAINING_GUIDE.md#train-to-beat-scripted-opponents)
+To train specifically against scripted opponents, run `python -m scripts.train_ppo --config configs/heuristic_curriculum.yaml --run models/bot-curriculum`. The curriculum mixes opponent difficulties during training. Scheduled evaluations use three hard bots, each running the original MahJax rule-based policy. [Bot strategies and evaluation commands](docs/TRAINING_GUIDE.md#train-to-beat-scripted-opponents)
 
 ```powershell
 python -m scripts.train_ppo --resume models/scratch/latest.npz --updates 200
@@ -37,8 +35,9 @@ python -m unittest discover -s tests -v
 ```
 
 - [Training guide](docs/TRAINING_GUIDE.md) covers installation, BC, PPO, checkpoints, telemetry, exports and browser play.
-- [Laptop and UCSB GPU guide](docs/CLUSTER.md) covers the verified WSL2 setup, transferring a Windows checkpoint, submitting a Slurm job and measuring throughput on the assigned node.
+- [UCSB instructional A100 setup](docs/CLUSTER.md#csil-instructional-a100-cluster) covers transfer from Windows, the course environment, a two-update GPU and resume check, and the commands for training through Slurm.
 - [Architecture](docs/ARCHITECTURE.md) describes visible features, decision-time GAE, reward units, opponent selection and reproducibility.
-- [Research experiments](docs/EXPERIMENTS.md) defines baselines, fair comparisons and the proposed final-paper evaluation.
+- [Research findings](docs/EXPERIMENTS.md) records the clone, PPO, return-estimator and critic results with their comparison panels and uncertainty intervals.
+- [Research roadmap](docs/RESEARCH_ROADMAP.md) tracks which ideas have been tested, which experiment to run next, and where full-match placement fits in the paper.
 
 Project code lives in `mahjong_rl/`, command-line entry points in `scripts/` and presets in `configs/`. Local datasets, checkpoints and charts belong in `data/`, `models/` and `results/`. The paper draft and existing experiment notes live in `report/` and `experiments/`.
