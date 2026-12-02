@@ -23,6 +23,7 @@ venv/
 /models/*
 !/models/.gitkeep
 !/models/README.md
+!/models/ukeire-teacher-ppo-seed43-update0460.npz
 
 # Training logs
 /results/*
