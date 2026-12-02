@@ -109,7 +109,7 @@ def clone(cfg, data_path, path):
     rng = np.random.default_rng(cfg.seed)
     held = validation_mask(gids, rng)
     fit, val = np.flatnonzero(~held), np.flatnonzero(held)
-    p = sim.initialize(cfg.seed, cfg.width)
+    p = sim.initialize(cfg.seed, cfg.width, cfg.public_critic)
     tx = optimizer(cfg)
     opt_state = tx.init(p)
 

@@ -125,6 +125,8 @@ def optimize(rows, params, opt_state, reference, rng, cfg, update, *, update_num
             initial, params, batch["x"], batch["mask"])
     if "ukeire_w" in params:
         stats["ukeire_weight_norm"] = float(jnp.linalg.norm(params["ukeire_w"]))
+    if "public_value_w" in params:
+        stats["public_value_weight_norm"] = float(jnp.linalg.norm(params["public_value_w"]))
     if not np.isfinite(list(stats.values())).all():
         raise FloatingPointError(f"Non-finite PPO update: {stats}")
     return params, opt_state, stats
