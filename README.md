@@ -4,6 +4,8 @@ Four-player Japanese Riichi Mahjong reinforcement learning for CMPSC 291K at UC 
 
 ## Windows quick start
 
+To contribute laptop time to the group's current run, use the [downtime training guide](docs/DOWNTIME_TRAINING.md). It identifies the selected checkpoint and gives the PowerShell commands for setup, resume and handoff.
+
 The strongest clone learned from a scripted teacher that uses ukeire to choose among equally fast discards. Two frozen PPO policies then gained an average of 37.55 points per hand over that clone against three hard bots on 4,096 fresh deals (paired 95% interval +0.28 to +74.51). The current research question is whether improving the critic helps PPO gain more. [Research findings](docs/EXPERIMENTS.md#findings-through-december-1-2026) · [Research roadmap](docs/RESEARCH_ROADMAP.md)
 
 The discard-focused league reached 10,000 PPO updates. See the [experiment record](docs/EXPERIMENTS.md), [CPU training guide](docs/TRAINING_GUIDE.md), and [GPU guide](docs/CLUSTER.md). To start a separate 20-update session on this machine using the saved clone:

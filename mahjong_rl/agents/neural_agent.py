@@ -9,6 +9,7 @@ CANDIDATE_ENCODER = "public-discard-candidates-v1"
 UKEIRE_ENCODER = "public-discard-ukeire-v1"
 HISTORY = 8
 EMBED = 8
+PUBLIC_VALUE_SCALES = (1, 3, 1, 8, 64, 16)
 
 
 def discard_ids():
@@ -91,6 +92,26 @@ def with_ukeire_weights(params):
     return dict(params, ukeire_w=jnp.zeros_like(params["discard_w"][0]))
 
 
+def with_public_critic(params):
+    """Add a trainable, initially zero contribution to the value prediction."""
+    return dict(params, public_value_w=jnp.zeros(len(PUBLIC_VALUE_SCALES), dtype=params["v"].dtype))
+
+
+def public_critic_features(x, mask):
+    """Same six unscaled, seat-visible inputs as the held-out linear probe."""
+    rows = x["discards"]
+    wall = x["board"][..., -4]  # Already normalized by 70 in encode().
+    threat = rows[..., 0, 8] + rows[..., 0, 9]  # Safe plus unsafe opposing riichis.
+    legal = mask[..., discard_ids()] & (x["board"][..., -1:] > 0)
+    shanten = rows[..., 0]
+    minimum = jnp.min(jnp.where(legal, shanten, 99), axis=-1)
+    fastest = legal & (shanten == minimum[..., None])
+    width = jnp.max(jnp.where(fastest, x["ukeire"], 0), axis=-1)
+    waits = jnp.max(jnp.where(fastest, rows[..., 5], 0), axis=-1)
+    candidate = legal.any(axis=-1)
+    return jnp.stack((wall, threat, candidate, jnp.where(candidate, minimum, 0), width, waits), axis=-1)
+
+
 def candidate_scores(p, features, mask, h, ukeire=None):
     raw = features.astype(jnp.float32)
     legal = mask[..., discard_ids()]
@@ -126,7 +147,11 @@ def forward(p, x, mask):
     logits = h @ p["pi"] + p["bp"]
     if "discard_w" in p:
         logits = logits.at[..., discard_ids()].add(candidate_scores(p, x["discards"], mask, h, x.get("ukeire")))
-    return logits, (h @ p["v"] + p["bv"])[..., 0]
+    value = (h @ p["v"] + p["bv"])[..., 0]
+    if "public_value_w" in p:
+        features = public_critic_features(x, mask) / jnp.asarray(PUBLIC_VALUE_SCALES)
+        value = value + features @ p["public_value_w"]
+    return logits, value
 
 
 def distribution(logits, mask):
