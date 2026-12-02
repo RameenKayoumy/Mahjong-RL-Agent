@@ -1,0 +1,12 @@
+# Stage starts are PPO update numbers. Each opponent seat is drawn independently.
+seed: 42
+updates: 100
+eval_every: 10
+eval_deals: 8
+curriculum:
+  - start: 1
+    weights: {easy: 0.5, medium: 0.3, hard: 0.2}
+  - start: 21
+    weights: {easy: 0.15, medium: 0.4, hard: 0.35, recent: 0.1}
+  - start: 51
+    weights: {easy: 0.05, medium: 0.2, hard: 0.6, recent: 0.1, older: 0.05}

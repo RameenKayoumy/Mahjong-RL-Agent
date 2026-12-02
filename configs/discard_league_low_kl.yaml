@@ -1,0 +1,19 @@
+# Matched to discard_league.yaml. Only the penalty toward the frozen BC policy differs.
+candidate_head: true
+seed: 42
+width: 64
+num_envs: 4
+rollout_length: 512
+minibatch: 128
+epochs: 3
+learning_rate: 0.0001
+kl_coef: 0.005
+entropy_coef: 0.003
+updates: 20
+snapshot_every: 5
+pool_size: 12
+eval_every: 10
+eval_deals: 32
+curriculum:
+  - start: 1
+    weights: {hard: 0.5, recent: 0.25, older: 0.25}

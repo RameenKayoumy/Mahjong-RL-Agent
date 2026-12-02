@@ -1,0 +1,10 @@
+updates: 2
+num_envs: 2
+rollout_length: 24
+minibatch: 16
+epochs: 2
+snapshot_every: 1
+eval_every: 0
+curriculum:
+  - start: 1
+    weights: {rule: 0.5, recent: 0.5}

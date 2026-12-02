@@ -1,0 +1,6 @@
+# Linux NVIDIA environment. The included requirements pin JAX and jaxlib;
+# this extra adds the matching CUDA 12 plugin and its CUDA runtime wheels.
+-r requirements.txt
+jax[cuda12]
+# cuDNN 9.11 dropped Volta, including the V100 listed for UCSB Pod.
+nvidia-cudnn-cu12==9.10.2.21

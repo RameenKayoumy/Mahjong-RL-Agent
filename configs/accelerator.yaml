@@ -1,0 +1,9 @@
+# Conservative, single-GPU starting point. Width matches the laptop and BC presets.
+num_envs: 4
+width: 64
+rollout_length: 512
+minibatch: 128
+epochs: 3
+updates: 100
+eval_every: 10
+eval_deals: 4

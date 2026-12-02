@@ -1,0 +1,8 @@
+candidate_head: true
+seed: 57
+width: 64
+num_envs: 4
+minibatch: 128
+epochs: 12
+learning_rate: 0.001
+eval_deals: 16
