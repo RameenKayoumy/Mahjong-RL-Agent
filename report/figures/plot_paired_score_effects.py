@@ -11,7 +11,7 @@ def main():
     with (directory / "paired-score-effects.csv").open(encoding="utf-8", newline="") as source:
         rows = list(csv.DictReader(source))
 
-    fig = plt.figure(figsize=(12.8, 6.8), facecolor="white")
+    fig = plt.figure(figsize=(12.8, 7.4), facecolor="white")
     ax = fig.add_axes((0.28, 0.20, 0.45, 0.64))
     ink, muted = "#142b3c", "#405a6d"
     fig.text(0.04, 0.92, "Which changes earned more points?", size=24, weight="bold", color=ink)
@@ -41,10 +41,10 @@ def main():
         interval = f"{mean:+.1f}  [{low:+.1f}, {high:+.1f}]".replace("-", "\N{MINUS SIGN}")
         fig.text(0.77, y_fig, interval, va="center", size=13, color=ink)
 
-    fig.text(0.04, 0.071, "Opening deals per comparison: 1,024 in the first two rows and "
-             "4,096 in the last three. All four seats per deal.", size=12, color=muted)
-    fig.text(0.04, 0.033, "Intervals resample deals. PPO results average two training seeds. "
-             "Each row has its own reference.", size=12, color=muted)
+    fig.text(0.04, 0.071, "All four seats per deal. The first two rows use 1,024 opening deals each. "
+             "The remaining rows use 4,096 each.", size=12, color=muted)
+    fig.text(0.04, 0.033, "The five-seed interval resamples training seeds and deals. "
+             "The other intervals resample deals for fixed policies.", size=12, color=muted)
     fig.savefig(directory / "paired-score-effects.png", dpi=160)
     plt.close(fig)
 

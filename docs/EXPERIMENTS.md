@@ -1,14 +1,17 @@
 # Experimental design for CMPSC 291K
 
 <a id="findings-through-december-1-2026"></a>
+<a id="findings-through-december-2-2026"></a>
 
-## Findings through December 2, 2026
+## Findings through December 3, 2026
 
 For slides, use the [team presentation brief](PRESENTATION_BRIEF.md) and its repository-backed figure. The sections below preserve the questions and decisions at the time of each experiment. Detailed paths under `results/` refer to locally generated run outputs.
 
 The clearest gain came from changing how the agent learns discards. A shared discard scorer and a larger demonstration set first brought the agent close to hard-bot strength. On fresh deals, a scripted teacher that used pre-tenpai ukeire (the number of unseen tile copies that improve the hand) gained **219 points per hand** over the original hard bot. Its clone with the explicit feature gained **216** over the original clone. A four-clone comparison found that exposing ukeire helped most when the teacher used it to choose actions. [Teacher and clone transfer](#teacher-result-and-the-clone-transfer-test) · [Four-clone comparison](#stronger-teacher-clone-without-explicit-ukeire)
 
 PPO subsequently added a **smaller gain** over the strong clone. On a prespecified panel of 4,096 deals against three hard bots, the mean of two frozen update-460 policies gained **37.55 points per hand** (paired 95% interval +0.28 to +74.51). On a second panel of 4,096 deals the same two policies gained **68.17** (+30.64 to +105.39). Those panels add precision over deals for two trained policies. They do not estimate the distribution of gains across future training runs. [Frozen confirmation](#frozen-ppo-confirmation-on-4096-new-deals) · [Second evaluation and critic probe](#run-the-return-estimator-and-critic-experiments)
+
+Five independently trained PPO policies then all outscored the same starting clone on 4,096 new hard-bot deals. Their mean gain was **+36.96 points per hand**. The primary 95% interval over training seeds and deals was **−1.09 to +75.44**. For the five frozen policies, the deal-only interval was **+3.16 to +71.25**. The observed gain repeated across fits. The prespecified test leaves the average gain across future fits unresolved. [Five-seed results](#five-seed-results)
 
 Keep GAE lambda at **0.95**. Full-hand returns at lambda 1.0 gave an average change of **−28.5** points per hand versus 0.95 (−62.2 to +5.2). Giving the PPO critic six public hand features raised explained variance on both seeds. The corresponding actors averaged **−5.7 points per hand** versus the original PPO controls (−38.1 to +29.3). The original seed-43 policy remains the downtime starting point. [Online critic results](#online-critic-results) · [Research roadmap](RESEARCH_ROADMAP.md)
 
@@ -428,6 +431,26 @@ $env:JAX_COMPILATION_CACHE_DIR = Join-Path $PWD 'models/.jax-test-cache'
 **Interpretation.** A primary interval entirely above zero supports an average improvement for the recipe on this benchmark. An interval spanning zero leaves the average gain unresolved; an interval entirely below zero favors the clone. Always show all five per-seed estimates, their deal-only intervals and the count with positive point estimates (ties count separately from gains). For example, a positive mean with several losing seeds would support an average gain while warning that an individual run can lose strength. Five observed signs give only a coarse picture of repeatability. This study conditions on one clone, one opponent benchmark and single-hand scoring.
 
 **Where to look.** The final line starts with `Study complete`. In `results/ukeire-ppo-seed-reliability/`, `reliability.csv` holds the primary mean, both intervals, the positive count and the standard deviation of seed-level gains. `per_seed.csv` gives the five paired comparisons. `summary.csv` and `games.csv` supply absolute points, wins, deal-ins and hand records. The checkpoints and training logs are in `models/ukeire-ppo-seed-reliability/seed-46/` through `seed-50/`. During training, check the active seed’s `training.csv` for actual games, table actions and learner decisions. The fixed count of updates can produce slightly different amounts of experience. [Experiment runner](../scripts/run_seed_reliability.py)
+
+### Five-seed results
+
+All five seeds reached update 460 from the same frozen clone. Each fit collected 250,160–250,554 learner decisions in 15,664–15,832 training hands. All 64 evaluation blocks matched the archived checkpoint hashes. The clone and each endpoint played all 4,096 openings in all four seats against three original hard bots, yielding 98,304 evaluation hands. The per-seed and aggregate estimates below were reproduced from the hand records.
+
+| Training seed | Net points/hand against hard | Gain over clone | Paired 95% interval over deals |
+|---|---:|---:|---:|
+| Frozen clone | +273.25 | Reference | |
+| 46 | +297.13 | +23.87 | −22.02 to +70.19 |
+| 47 | +315.77 | +42.51 | −5.64 to +89.76 |
+| 48 | +329.15 | +55.90 | +9.92 to +100.78 |
+| 49 | +305.21 | +31.96 | −8.64 to +73.77 |
+| 50 | +303.84 | +30.58 | −13.04 to +74.82 |
+| Equal-weight PPO mean | +310.22 | **+36.96** | +3.16 to +71.25 |
+
+**Primary result.** The prespecified 95% interval resampling both training seeds and opening deals was **−1.09 to +75.44 points per hand**. All five point estimates were positive, with a sample standard deviation of 12.51 points/hand. The observed mean closely matches the earlier +37.55 from seeds 43–44 on a separate panel. For these five frozen policies, resampling only deals supports a positive mean. For the training recipe across future fits, the primary interval still admits a small loss. Five fits do not establish a probability that the next fit will improve. [Earlier confirmation](#frozen-ppo-confirmation-on-4096-new-deals)
+
+**Playing behavior.** PPO won 26.23% of hands on average versus 25.45% for the clone and dealt in on 13.11% versus 13.32%. These are descriptive rates. The prespecified endpoint is net points per hand. The study compared each policy to the clone and did not test whether seed 48, the largest observed gain, should replace the seed-43 benchmark.
+
+**Decision.** Retain the PPO recipe as the control. The next evaluation can use all five frozen endpoints and the clone against three ukeire-aware hard bots on a fresh matched panel. That changes the opposing policy and tests whether the incremental gain carries over without spending another PPO update.
 
 ## Suggested paper layout
 
