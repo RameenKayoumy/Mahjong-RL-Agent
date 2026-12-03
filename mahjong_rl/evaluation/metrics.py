@@ -63,6 +63,7 @@ def game_row(ep, game, reward, scale):
                 objective=reward, score_scale=scale, env_reward=float(ep.trace["rewards"][:, s].sum()))
     if "ukeire_override" in ep.trace:
         row["ukeire_overrides"] = int((ep.trace["ukeire_override"] & (ep.trace["actor"] == s)).sum())
+        row["opponent_ukeire_overrides"] = int(ep.trace["ukeire_override"].sum()) - row["ukeire_overrides"]
     return row
 
 
@@ -83,6 +84,8 @@ def summarize(rows):
         result[f"place_{rank}_rate"] = float(np.mean(placements == rank)) if full else None
     if "ukeire_overrides" in rows[0]:
         result["ukeire_overrides_per_hand"] = sum(r["ukeire_overrides"] for r in rows) / hands
+    if "opponent_ukeire_overrides" in rows[0]:
+        result["opponent_ukeire_overrides_per_hand"] = sum(r["opponent_ukeire_overrides"] for r in rows) / hands
     groups = {}
     for row in rows:
         groups.setdefault(row["seed"], []).append(row["net_points"])

@@ -1,6 +1,6 @@
 # Mahjong research roadmap
 
-**Decision as of December 3, 2026.** Keep seed 43 at update 460 for downtime training and retain GAE lambda 0.95. Five fresh PPO fits all gained points over the clone against hard, averaging +36.96 points/hand. The primary 95% interval over seeds and deals was −1.09 to +75.44. Next, evaluate these same five frozen policies and their clone against three ukeire-aware hard bots on fresh seat-rotated deals. This tests whether the gain carries over to stronger opponents and requires no new training. East–South placement remains a separate research question. [Five-seed results](EXPERIMENTS.md#five-seed-results)
+**Decision as of December 3, 2026.** Keep seed 43 at update 460 for downtime training and retain GAE lambda 0.95. Five fresh PPO fits all gained points over the clone against hard, averaging +36.96 points/hand. The primary 95% interval over seeds and deals was −1.09 to +75.44. Next, evaluate these same five frozen policies and their clone against three ukeire-aware hard bots on fresh seat-rotated deals. This tests whether the gain carries over to stronger opponents and requires no new training. East–South placement remains a separate research question. [Five-seed results](EXPERIMENTS.md#five-seed-results) · [Transfer protocol and PowerShell command](EXPERIMENTS.md#frozen-ppo-transfer-to-ukeire-aware-opponents)
 
 ## What is already settled for this round
 

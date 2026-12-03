@@ -5,7 +5,7 @@ from pathlib import Path
 
 import numpy as np
 
-from mahjong_rl.agents.controllers import NETWORK, RULE
+from mahjong_rl.agents.controllers import BASELINES, NETWORK
 from mahjong_rl.evaluation.evaluate import evaluate
 from mahjong_rl.evaluation.metrics import choice_value_metrics, paired_points, summarize
 from mahjong_rl.logging import write_csv
@@ -47,8 +47,11 @@ def mean_panel(first, second):
             for a, b in zip(first, second, strict=True)]
 
 
-def matched_panels(cfg, policies, output, first_deal, deals, block_size, *, score_critics=False):
-    protocol = dict(first_deal=first_deal, deals=deals, block_size=block_size, opponent="hard",
+def matched_panels(cfg, policies, output, first_deal, deals, block_size, *, score_critics=False, opponent="hard"):
+    if opponent not in BASELINES:
+        raise ValueError(f"Unknown fixed evaluation opponent: {opponent}")
+    bot = Player(BASELINES[opponent])
+    protocol = dict(first_deal=first_deal, deals=deals, block_size=block_size, opponent=opponent,
                     checkpoints={label: hashlib.sha256(path.read_bytes()).hexdigest()
                                  for label, (path, _) in policies.items()})
     if score_critics:
@@ -65,7 +68,7 @@ def matched_panels(cfg, policies, output, first_deal, deals, block_size, *, scor
         else:
             rows = {}
             for label, (_, params) in policies.items():
-                _, rows[label] = evaluate(cfg, Player(NETWORK, params), Player(RULE), count, start,
+                _, rows[label] = evaluate(cfg, Player(NETWORK, params), bot, count, start,
                                           score_critic=score_critics)
             write_archive(block, protocol, {"rows": np.array(json.dumps(rows, allow_nan=False))})
         expected = [(s, i) for s in range(start, start + count) for i in range(4)]
@@ -75,8 +78,8 @@ def matched_panels(cfg, policies, output, first_deal, deals, block_size, *, scor
             panels[label].extend(rows[label])
         print(f"{start + count - first_deal}/{deals} matched deals complete", flush=True)
 
-    write_csv(output / "games.csv", [dict(policy=k, **r) for k, rows in panels.items() for r in rows])
-    write_csv(output / "summary.csv", [dict(policy=k, **summarize(rows)) for k, rows in panels.items()])
+    write_csv(output / "games.csv", [dict(policy=k, opponent=opponent, **r) for k, rows in panels.items() for r in rows])
+    write_csv(output / "summary.csv", [dict(policy=k, opponent=opponent, **summarize(rows)) for k, rows in panels.items()])
     if score_critics:
         write_csv(output / "critic.csv", [dict(policy=k, **choice_value_metrics(rows)) for k, rows in panels.items()])
     return panels

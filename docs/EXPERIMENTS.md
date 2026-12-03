@@ -452,6 +452,27 @@ All five seeds reached update 460 from the same frozen clone. Each fit collected
 
 **Decision.** Retain the PPO recipe as the control. The next evaluation can use all five frozen endpoints and the clone against three ukeire-aware hard bots on a fresh matched panel. That changes the opposing policy and tests whether the incremental gain carries over without spending another PPO update.
 
+## Frozen PPO transfer to ukeire-aware opponents
+
+**Question.** Does the PPO gain over the starting behavior clone carry over when all three opposing seats use `hard_ukeire`? This scripted teacher changes the original hard bot’s discard only when the hand is before tenpai, nobody has declared riichi and a strictly wider minimum-shanten discard exists. It generated the clone’s demonstrations. The five PPO runs subsequently trained in a league of original hard bots and historical learned policies.
+
+**Fixed design.** Use the same clone and all five frozen update-460 policies from training seeds 46–50. The runner verifies their SHA-256 hashes from the completed hard-bot study before play. The new panel uses opening seeds **28,000,000–28,004,095**, `no_red_4p` single hands, stochastic legal actions and all four seat rotations. Each policy plays 16,384 hands against three ukeire-aware bots. All six policies together play **98,304 hands**. The model weights stay frozen throughout.
+
+**Run or resume on the project laptop** from a fresh PowerShell window:
+
+```powershell
+Set-Location 'C:\Projects\Mahjong RL'
+$env:JAX_PLATFORMS = 'cpu'
+$env:JAX_COMPILATION_CACHE_DIR = Join-Path $PWD 'models/.jax-test-cache'
+.\.venv\Scripts\python.exe -u -m scripts.evaluate_ukeire_transfer
+```
+
+The five-seed run already produced the six inputs on this laptop. On a different machine, copy `models/ukeire-ppo-seed-reliability/starting-clone.npz` and `seed-46/latest.npz` through `seed-50/latest.npz` under that same parent. Add `--check-only` to the command to verify the archives and exit. The full run saves progress after all six policies complete each block of 64 opening deals. After an interruption, the same command reuses completed blocks.
+
+**Primary endpoint and decision.** Compute PPO minus clone in net Mahjong points per hand on the same deal and seat. Average the four rotations, then weight each opening and each training seed equally. As in the previous study, the primary 95% interval resamples both training seeds and opening deals (5,000 replicates). An interval above zero supports transfer of the average PPO gain to this table. One below zero favors the clone. One spanning zero leaves transfer across fits unresolved. With five training seeds, the interval is approximate. The deal-only interval separately describes these five saved policies. All five individual gains are reported. A positive relative gain can occur even if both agents lose points against these opponents; read the absolute scores alongside the paired result.
+
+**Outputs.** After `Transfer evaluation complete`, read `results/ukeire-ppo-opponent-transfer/transfer.csv` for the mean, both intervals and the number of positive seeds. `per_seed.csv` contains individual gains and deal-only intervals. `summary.csv` reports absolute scores, wins, deal-ins and the number of discards the three opponents actually changed per hand (`opponent_ukeire_overrides_per_hand`). `games.csv` has the seat-level records. The previous **+36.96** against original hard bots is context from different openings. The current paired estimate measures PPO versus clone **within the ukeire-aware table**. [Previous results](#five-seed-results) · [Evaluation runner](../scripts/evaluate_ukeire_transfer.py)
+
 ## Suggested paper layout
 
 - **Problem and methods.** Define the information boundary, full legal action space, terminal objective, decision-time discount and historical opponent sampler. Explain differences from Suphx, Meowjong, MahJax examples and AlphaHoldem. [Architecture and references](ARCHITECTURE.md)
