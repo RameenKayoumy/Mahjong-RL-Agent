@@ -1,12 +1,18 @@
 # Experimental design for CMPSC 291K
 
-## Findings through December 1, 2026
+<a id="findings-through-december-1-2026"></a>
+
+## Findings through December 2, 2026
+
+For slides, use the [team presentation brief](PRESENTATION_BRIEF.md) and its repository-backed figure. The sections below preserve the questions and decisions at the time of each experiment. Detailed paths under `results/` refer to locally generated run outputs.
 
 The clearest gain came from changing how the agent learns discards. A shared discard scorer and a larger demonstration set first brought the agent close to hard-bot strength. On fresh deals, a scripted teacher that used pre-tenpai ukeire (the number of unseen tile copies that improve the hand) gained **219 points per hand** over the original hard bot. Its clone with the explicit feature gained **216** over the original clone. A four-clone comparison found that exposing ukeire helped most when the teacher used it to choose actions. [Teacher and clone transfer](#teacher-result-and-the-clone-transfer-test) · [Four-clone comparison](#stronger-teacher-clone-without-explicit-ukeire)
 
 PPO subsequently added a **smaller gain** over the strong clone. On a prespecified panel of 4,096 deals against three hard bots, the mean of two frozen update-460 policies gained **37.55 points per hand** (paired 95% interval +0.28 to +74.51). On a second panel of 4,096 deals the same two policies gained **68.17** (+30.64 to +105.39). Those panels add precision over deals for two trained policies. They do not estimate the distribution of gains across future training runs. [Frozen confirmation](#frozen-ppo-confirmation-on-4096-new-deals) · [Second evaluation and critic probe](#run-the-return-estimator-and-critic-experiments)
 
-Keep GAE lambda at **0.95**. Full-hand returns at lambda 1.0 gave an average change of **−28.5** points per hand versus 0.95 (−62.2 to +5.2). Public hand-efficiency inputs improved held-out value prediction. Their effect on playing strength in PPO remains open. The historical protocols below preserve the choices made before each evaluation. Current priorities and the planned placement study are in the [research roadmap](RESEARCH_ROADMAP.md).
+Keep GAE lambda at **0.95**. Full-hand returns at lambda 1.0 gave an average change of **−28.5** points per hand versus 0.95 (−62.2 to +5.2). Giving the PPO critic six public hand features raised explained variance on both seeds. The corresponding actors averaged **−5.7 points per hand** versus the original PPO controls (−38.1 to +29.3). The original seed-43 policy remains the downtime starting point. [Online critic results](#online-critic-results) · [Research roadmap](RESEARCH_ROADMAP.md)
+
+The completed discard experiment tested a different use of terminal scores. A public scorer trained on simulated alternatives had an uncertain effect on individual held-out choices and lost **544.4 points per complete hand** against the frozen seed-43 control (paired 95% interval −643.9 to −446.9). Both faced the same three hard bots. Keep the existing PPO policy and close this version of the discard intervention. [Discard rollout results](#discard-rollout-results)
 
 ## Questions and hypotheses
 
@@ -285,9 +291,9 @@ The launcher runs two CPU experiments sequentially. Append `-Stage Lambda` or `-
 
 Both lambda-1 arms reached update 460. On the full 81,920-hand panel, the seed-matched changes from lambda 0.95 to 1.0 were −71.2 and +14.1 points per hand for seeds 43 and 44, respectively. The prespecified equal-weight change was −28.5 (95% whole-deal bootstrap interval −62.2 to +5.2). Retain lambda 0.95. As a secondary comparison, those same two 0.95 checkpoints gained an average of +68.2 over the frozen clone on this fresh panel (+30.6 to +105.4). This adds evidence over deals for these fitted policies.
 
-On 15,019 multi-action turns from 256 held-out deals, the enriched public critic reduced RMSE from 3,915 to 3,864 Mahjong points. Explained variance rose from 2.28% to 4.78%. The paired reduction in MSE was 0.00393 (95% interval 0.00229 to 0.00551, in squared units of 10,000 points). The next controlled test is whether adding these features to the PPO critic improves play at lambda 0.95. Predicting absolute hand outcomes and ranking alternative discards remain separate questions.
+On 15,019 multi-action turns from 256 held-out deals, the enriched public critic reduced RMSE from 3,915 to 3,864 Mahjong points. Explained variance rose from 2.28% to 4.78%. The paired reduction in MSE was 0.00393 (95% interval 0.00229 to 0.00551, in squared units of 10,000 points). This motivated the online PPO comparison at lambda 0.95 reported below. Predicting absolute hand outcomes and ranking alternative discards remain separate questions.
 
-An exploratory follow-up asked how much of that prediction gain came from hand quality beyond the stage of play. We refit the same ridge regression on progressively more columns of the saved probe inputs, with the same 1,024 fitting deals and 256 held-out deals. Using the 64 shared features alone gave RMSE of 3,915 points. Adding wall remaining, opposing riichi count and the legal-discard flag gave 3,899. Adding best legal shanten gave 3,875. Finally, adding widest ukeire and the best live wait count among minimum-shanten discards gave 3,864. To reproduce, use the first 64, 67, 68 and 70 columns of the archived feature matrix with `ridge_prediction`. These are incremental contributions in this ordering, measured on the original probe panel. Their value for PPO playing strength still requires fresh policy training and evaluation. [Feature-group results and paired MSE intervals](../results/ukeire-public-critic/feature_groups.csv) · [Probe implementation](../scripts/run_public_critic_probe.py)
+An exploratory follow-up asked how much of that prediction gain came from hand quality beyond the stage of play. We refit the same ridge regression on progressively more columns of the saved probe inputs, with the same 1,024 fitting deals and 256 held-out deals. Using the 64 shared features alone gave RMSE of 3,915 points. Adding wall remaining, opposing riichi count and the legal-discard flag gave 3,899. Adding best legal shanten gave 3,875. Finally, adding widest ukeire and the best live wait count among minimum-shanten discards gave 3,864. To reproduce, use the first 64, 67, 68 and 70 columns of the archived feature matrix with `ridge_prediction`. These are incremental contributions in this ordering, measured on the original probe panel. The online comparison below tested all six inputs together. [Feature-group results and paired MSE intervals](../results/ukeire-public-critic/feature_groups.csv) · [Probe implementation](../scripts/run_public_critic_probe.py)
 
 The four 460-update runs were close in experience.
 
@@ -326,6 +332,76 @@ Add `--check-only` to verify the inputs and exit before training. During trainin
 **Primary endpoint.** In `results/ukeire-ppo-public-critic/paired.csv`, read the row with policy `public_critic_mean` and reference `control_mean`. Within each deal and seat, compute enriched minus original PPO at the same training seed and average the two differences. Average across the four seats. Bootstrap whole deals for the 95% interval. Positive points favor the new critic. If the interval lies above zero, pursue a replication with new training seeds. If it lies below zero, retain the original. If it includes zero, keep the original as the benchmark and report the uncertainty. This interval measures variation across deals for these two fitted pairs. It cannot quantify training-seed variability.
 
 **Secondary outcomes.** Use the per-seed rows in `paired.csv` to see whether both fits moved in the same direction. Compare each new actor with the clone there too. `summary.csv` reports net points, win rate and deal-in rate. `critic.csv` compares each frozen policy's value to its own realized hand score on learner turns with two or more legal actions, reporting choice count, RMSE in points, signed prediction bias, explained variance and the RMSE of predicting zero. A positive bias means the critic overestimated the learner's score. These diagnostics are decision-weighted, and different actors may visit different states. `training_budget.csv` reports actual hands, table actions, learner decisions and multi-action choices. `games.csv` contains the individual seat results and value-error totals. A reduction in prediction error alone is insufficient grounds to adopt the new actor.
+
+### Online critic results
+
+Both new runs reached update 460. Each of the five frozen policies played 16,384 hands against three hard bots on the same 4,096 deals in all four seats. All 64 evaluation blocks identify the expected checkpoints. Training exposure was close across the four PPO fits, ranging from 250,181 to 250,418 learner decisions. The new input weights moved from zero in both runs. [Training budgets](../results/ukeire-ppo-public-critic/training_budget.csv)
+
+| Training seed | Original PPO, net points/hand | Enriched PPO, net points/hand | Enriched minus original, paired 95% interval |
+|---|---:|---:|---:|
+| 43 | +332.0 | +311.8 | −20.3 [−62.4, +23.6] |
+| 44 | +284.0 | +292.9 | +8.9 [−41.5, +59.3] |
+| Equal-weight mean (primary) | +308.0 | +302.3 | **−5.7 [−38.1, +29.3]** |
+
+**Decision.** Retain the original critic. The observed effects differed in direction, and the interval for their mean includes both a gain and a loss. For context, the clone scored +266.6 points per hand. A secondary calculation from the same hand records puts original PPO at +41.4 over the clone (+3.5 to +79.4) and enriched PPO at +35.7 (−2.8 to +73.2). All intervals resample opening deals and describe these fitted policies. [Paired results](../results/ukeire-ppo-public-critic/paired.csv) · [Game records](../results/ukeire-ppo-public-critic/games.csv)
+
+**Value predictions.** On seed 43, choice-turn explained variance rose from 3.19% to 4.10% and RMSE fell from 3,989 to 3,965 points. On seed 44, explained variance rose from 2.82% to 3.79% and RMSE fell from 4,054 to 4,005. Both enriched critics underestimated realized returns on average, by 550 and 508 points respectively. Each critic saw the states reached by its own actor. Even a constant zero prediction had a lower RMSE on both enriched actors' trajectories, so the raw RMSE reductions alone cannot isolate the contribution of the features. [Critic diagnostics](../results/ukeire-ppo-public-critic/critic.csv)
+
+**Exploratory observation.** Both enriched actors dealt in less often and won slightly more often. Their mean net points on hands they won also fell, from 5,448 to 5,346 for seed 43 and from 5,550 to 5,424 for seed 44. Different policies won different hands. This motivates testing the point trade-off between individual discard choices, without attributing the pattern to a particular discard or call. [Policy summaries](../results/ukeire-ppo-public-critic/summary.csv) · [Game records](../results/ukeire-ppo-public-critic/games.csv)
+
+## Paired discard rollouts with frozen seed-43 PPO
+
+**Question.** At a discard decision, can public information identify a higher-scoring alternative to the move sampled by our update-460 agent when both tiles leave it equally close to tenpai? Use the bundled seed-43 checkpoint, three original hard bots, `no_red_4p` single hands and net Mahjong points at settlement. The only model fitted here is a small linear discard scorer. The PPO parameters stay frozen throughout.
+
+| Stage | Fresh opening deals | What happens |
+|---|---|---|
+| Fit the scorer | 26,000,000–26,000,767 (768) | One rotating learner seat per deal. From one eligible position, play every distinct minimum-shanten discard to settlement four times. |
+| Test individual choices | 26,000,768–26,001,279 (512) | Freeze the scorer. On new positions, evaluate every candidate with eight continuations and score the public choice against the original sampled move. |
+| Test complete hands | 26,001,280–26,003,327 (2,048) | Play both policies from each opening in all four seats, for 16,384 hands total. The variant may apply the tie-break at every eligible turn. |
+
+**Choosing a position.** Before play, randomly select a minimum prefix length of 0, 16, 32 or 48 table actions. Stop at the first eligible decision after that threshold. Eligibility requires a discard-only learner turn, an original sampled move at minimum legal shanten, and a second tile type tied at that minimum. This includes tenpai and positions under riichi pressure. Calls, riichi declarations, optional wins and choices to increase shanten follow the frozen policy. If the hand ends first, record the attempted deal and skip it in the position analysis. When an in-hand discard and tsumogiri represent the same tile type, preserve the incumbent's exact action for its own tile. For another tile with both encodings, use the in-hand discard. This pilot compares tile types.
+
+**What is paired.** Fork the exact pre-action MahJax state, including concealed hands and the wall. Within each repetition all branches receive the same random keys by table-action index. After the forced move, the original agent plays all its subsequent turns against hard. Different repetitions vary the continuation randomness while keeping this deal's wall fixed. Independent opening deals provide variation in hidden hands and walls. A position's action estimates are conditional on its realized hidden state. Only seat-visible features enter the fitted scorer.
+
+**What is fitted.** Center the candidate features and mean final scores within each fitting position. Fit a linear ridge regression with equal weight per position and fixed penalty 0.001. Candidate inputs describe ukeire, live waits, visible dora lost, safety against declared riichi, held and visible tile counts, tile rank, honors and the frozen policy's probability. Three interactions use remaining wall length. At decision time switch only if a legal tied discard has a strictly higher predicted score than the sampled move. The test deals determine neither weights nor thresholds.
+
+**Decision rule.** The primary result is `public_gain` in `branch_effect.csv`, in points per eligible held-out position, including zero for unchanged choices. The independent playing-strength check is `match_effect.csv`, in points per complete hand, including hands with no intervention. Report paired 95% bootstrap intervals over whole opening deals. Require a positive lower bound on both comparisons before pursuing these labels as an auxiliary PPO target. An interval spanning zero leaves that comparison unresolved. Keep the original checkpoint as the benchmark in that case. A positive position result with an inconclusive or negative complete-game result warrants checking how frequently the rule intervenes and which positions it visits after its first switch.
+
+The exploratory `same_wall_repeat_gain` chooses a discard using half the continuations, scores it on the other half and swaps halves. It measures repeatability on the **same hidden deal**. A positive result here alone can arise from information about this particular wall that a player cannot observe.
+
+### Run the discard experiment
+
+From a fresh Windows PowerShell window on the project laptop:
+
+```powershell
+Set-Location 'C:\Projects\Mahjong RL'
+$env:JAX_PLATFORMS = 'cpu'
+$env:JAX_COMPILATION_CACHE_DIR = Join-Path $PWD 'models/.jax-test-cache'
+.\.venv\Scripts\python.exe -u -m scripts.run_discard_rollouts
+```
+
+The command runs all three stages. It saves completed 16-deal blocks under `results/discard-rollouts/blocks/`. Rerun the same command after an interruption. Use `--workers 2` to reduce concurrency on a busy laptop (default 4). `--smoke` uses separate deals and `results/discard-rollouts-smoke/` for a small end-to-end check.
+
+Read `branch_effect.csv` and `match_effect.csv` together. `coverage.csv` counts attempted deals, eligible positions, distinct discards and simulated continuations. `test_choices.csv` has the original and selected move and their paired difference on each held-out position. `weights.csv` records the fitted coefficients. `match_summary.csv` reports wins, deal-ins and how often the tie-break intervened, and `games.csv` gives the seat-level results. The saved fit/test blocks contain each candidate's public feature vector and individual continuation scores. [Experiment runner](../scripts/run_discard_rollouts.py) · [Fork and scoring logic](../mahjong_rl/evaluation/discard_rollouts.py)
+
+### Discard rollout results
+
+The research run finished on December 2. The fitting set contained 639 eligible positions from 768 deals and 15,284 simulated continuations. The position test had 432 eligible positions from 512 different deals and 20,888 continuations. The complete-hand panel covered the remaining 2,048 openings in all four seats for both policies (16,384 hands). Each policy faced three original hard bots. Every saved block identified the same frozen seed-43 update-460 checkpoint.
+
+| Comparison | Unit and population | Mean difference | Paired 95% interval |
+|---|---|---:|---:|
+| Public scorer’s choice minus original sampled discard | Points per eligible held-out position, including unchanged choices | −96.9 | −332.3 to +131.2 |
+| Public scorer used throughout play minus original PPO | Points per complete hand, including hands with no switches | −544.4 | −643.9 to −446.9 |
+| Choice informed by sampled outcomes on the same hidden wall, exploratory | Points per eligible held-out position | +975.5 | +740.3 to +1,243.8 |
+
+| Policy on the complete-hand panel | Hands | Mean net points | Won hand | Dealt the winning discard |
+|---|---:|---:|---:|---:|
+| Frozen seed-43 PPO | 8,192 | +363.11 | 26.12% | 12.44% |
+| Same PPO with the public discard scorer | 8,192 | −181.25 | 18.81% | 14.61% |
+
+The scorer switched 68,126 of 93,480 eligible choices (72.9%). The single-position test held all subsequent decisions to the frozen policy. In complete games the scorer could switch repeatedly, changing which positions it later reached. These endpoints measure different interventions. The exploratory selector used sampled future outcomes from each particular hidden wall, information unavailable to a seated agent. Its positive result measures repeatability on that wall.
+
+**Decision.** The two prespecified intervals both needed positive lower bounds. The position estimate was inconclusive and the complete-hand estimate showed a substantial loss. Keep the original PPO agent. This experiment supplies no support for feeding the current scorer’s labels into PPO. The mechanism of the loss remains open. The verified aggregate tables above are included in Git; detailed records are generated locally by the [runner](../scripts/run_discard_rollouts.py).
 
 ## Suggested paper layout
 

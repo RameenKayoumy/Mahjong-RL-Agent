@@ -10,7 +10,7 @@ The trainer first writes the initialization and evaluates it on fixed deals. The
 
 ## Train the ukeire experiment
 
-The commands in this section reproduce the original actor-input experiment. Later experiments also changed the demonstration teacher and tested PPO from the stronger clone. Their results and current priorities are recorded in the [experiment record](EXPERIMENTS.md#findings-through-december-1-2026) and [research roadmap](RESEARCH_ROADMAP.md).
+The commands in this section reproduce the original actor-input experiment. Later experiments also changed the demonstration teacher and tested PPO from the stronger clone. See the [current findings](EXPERIMENTS.md#findings-through-december-2-2026), [presentation brief](PRESENTATION_BRIEF.md) and [research roadmap](RESEARCH_ROADMAP.md).
 
 This experiment adds one number to each discard candidate: the number of unseen tile copies that would lower shanten on the next draw, before tenpai. It keeps the single-hand score objective and fixed 0.05 clone penalty. The seed-42 control already exists on this laptop at `models/discard-league-kl-control/update-0460.npz`. Start a **fresh** PPO run from the same behavior clone. The trainer copies the clone and initializes the new input weights to zero.
 

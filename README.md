@@ -2,11 +2,15 @@
 
 Four-player Japanese Riichi Mahjong reinforcement learning for CMPSC 291K at UC Santa Barbara. Train a masked actor-critic with PPO against random players, scripted opponents, current-policy copies and a bounded pool of historical policies. Behavior cloning is optional. Training, checkpointing and evaluation run headlessly on Windows CPU or on one Linux NVIDIA GPU.
 
+**Preparing the presentation?** Start with the [team presentation brief](docs/PRESENTATION_BRIEF.md). It includes the experimental question, model diagram instructions, measured results, a figure with editable data, and speaking notes for each part of the talk.
+
+The December 2 discard study is complete. Allowing a public scorer to override tied discards cost 544.4 points per hand versus the frozen seed-43 PPO agent on 2,048 matched deals. The group’s training checkpoint remains seed 43 at update 460. [Discard study results](docs/EXPERIMENTS.md#discard-rollout-results)
+
 ## Windows quick start
 
 To contribute laptop time to the group's current run, use the [downtime training guide](docs/DOWNTIME_TRAINING.md). It identifies the selected checkpoint and gives the PowerShell commands for setup, resume and handoff.
 
-The strongest clone learned from a scripted teacher that uses ukeire to choose among equally fast discards. Two frozen PPO policies then gained an average of 37.55 points per hand over that clone against three hard bots on 4,096 fresh deals (paired 95% interval +0.28 to +74.51). The current research question is whether improving the critic helps PPO gain more. [Research findings](docs/EXPERIMENTS.md#findings-through-december-1-2026) · [Research roadmap](docs/RESEARCH_ROADMAP.md)
+The strongest clone learned from a scripted teacher that uses ukeire to choose among equally fast discards. Two frozen PPO policies then gained an average of 37.55 points per hand over that clone against three hard bots on 4,096 fresh deals (paired 95% interval +0.28 to +74.51). Adding hand-quality inputs to the critic changed PPO's score by −5.7 points per hand on another matched panel (−38.1 to +29.3). The original seed-43 policy remains the downtime starting point. [Research findings](docs/EXPERIMENTS.md#findings-through-december-2-2026) · [Research roadmap](docs/RESEARCH_ROADMAP.md)
 
 The discard-focused league reached 10,000 PPO updates. See the [experiment record](docs/EXPERIMENTS.md), [CPU training guide](docs/TRAINING_GUIDE.md), and [GPU guide](docs/CLUSTER.md). To start a separate 20-update session on this machine using the saved clone:
 

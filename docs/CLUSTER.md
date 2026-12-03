@@ -85,7 +85,7 @@ sbatch cluster/csil.sbatch scripts.benchmark --config configs/discard_league.yam
 sbatch cluster/csil.sbatch scripts.benchmark --config configs/discard_league.yaml --set ukeire=true --set num_envs=16 --games 64
 ```
 
-For a new independent PPO replication, this example uses the existing actor and critic, the stronger clone, a mixed historical league and a new seed (45). It preserves the incumbent training recipe. The proposed enriched PPO critic is a separate experiment. Start with 20 updates to measure end-to-end time. After that job finishes, the second command continues to 460 total updates. Submit these **one at a time** and request a longer limit only if permitted by the live partition. A job stopped at the time limit can resume from its latest completed checkpoint.
+For a new independent PPO replication, this example uses the existing actor and critic, the stronger clone, a mixed historical league and a new seed (45). It preserves the incumbent training recipe. The enriched PPO critic was evaluated separately. Start with 20 updates to measure end-to-end time. After that job finishes, the second command continues to 460 total updates. Submit these **one at a time** and request a longer limit only if permitted by the live partition. A job stopped at the time limit can resume from its latest completed checkpoint.
 
 ```bash
 sbatch cluster/csil.sbatch scripts.train_ppo --config configs/discard_league.yaml --set ukeire=true --set seed=45 --bc models/ukeire-teacher-bc.npz --updates 20 --run models/csil-incumbent-45

@@ -1,8 +1,8 @@
 # Team downtime training
 
-**Current pick · December 1, 2026** — Continue the seed-43 ukeire PPO policy on CPU. Cloning or pulling the repository downloads the full [update-460 starting checkpoint](../models/ukeire-teacher-ppo-seed43-update0460.npz). Each laptop saves progress to its own `models/downtime/ukeire-teacher-ppo-seed43/latest.npz`.
+**Current pick · reviewed December 2, 2026** — Continue the original seed-43 ukeire PPO policy on CPU. Cloning or pulling the repository downloads the full [update-460 starting checkpoint](../models/ukeire-teacher-ppo-seed43-update0460.npz). Each laptop saves progress to its own `models/downtime/ukeire-teacher-ppo-seed43/latest.npz`.
 
-**Why this one?** At update 460, seed 43 gained **52.9 points per hand over the ukeire clone** against three hard bots on 4,096 fresh, seat-rotated deals (paired 95% interval +8.4 to +97.8). Later updates need their own evaluation.
+**Why this one?** At update 460, seed 43 gained **52.9 points per hand over the ukeire clone** against three hard bots on 4,096 fresh, seat-rotated deals (paired 95% interval +8.4 to +97.8). The subsequent two-seed comparison found no clear score gain from the enriched critic. Later downtime updates need their own evaluation. [Critic comparison](EXPERIMENTS.md#online-critic-results)
 
 ## First time on a laptop
 

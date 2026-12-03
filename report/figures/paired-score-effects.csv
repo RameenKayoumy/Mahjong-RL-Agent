@@ -1,0 +1,6 @@
+comparison,reference,deals,points_per_hand,ci_low,ci_high,source_csv,source_policy,source_reference
+Ukeire teacher,Original hard bot,1024,218.6767578125,109.7894287109375,327.45422363281244,results/hard-ukeire-teacher/paired.csv,hard_ukeire,hard
+Ukeire-teacher clone,Original hard-bot clone,1024,215.52734375,84.7003173828125,341.94702148437483,results/ukeire-teacher-clone/paired.csv,models/ukeire-teacher-bc.npz,models/discard-bc.npz
+PPO from the strong clone,Frozen starting clone,4096,37.548828125,0.2848815917968751,74.50561523437499,results/ukeire-ppo-confirmation/paired.csv,new_seed_mean,clone (implicit in source)
+Full-hand returns,GAE 0.95,4096,-28.509521484375,-62.22602844238281,5.219573974609353,results/ukeire-ppo-lambda/paired.csv,lambda1_mean,control_mean
+Enriched critic,Original PPO critic,4096,-5.6732177734375,-38.06175231933594,29.28810119628906,results/ukeire-ppo-public-critic/paired.csv,public_critic_mean,control_mean

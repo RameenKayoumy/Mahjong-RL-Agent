@@ -14,7 +14,7 @@ The target is MahJax 0.3.3. The official example sources inspected use identifie
 |---|---|---|
 | `hand`, `is_red`, `tiles_seen`, `can_win` | 34 each | Aligned tile-type counts divided by four and binary indicators |
 | `discard_shanten` | 34 × 3 | Normal, seven-pairs and thirteen-orphans values divided by 14, including the absent-tile sentinel |
-| `discard_can_win` | 34 × 34 | Available for a future wait-quality encoder. Omitted to keep the per-decision record small |
+| `discard_can_win` | 34 × 34 | The flat board omits the raw table. The structured discard scorer summarizes the number of winning tile types and estimated unseen winning copies for each discard. |
 | `action_history` | 3 × 200 | Relative seat, action and tsumogiri flag. Count all recorded public discards by seat and base tile. Keep the last eight public events in order |
 | `melds` | 3 × 4 × 4 | Sixteen owner/slot-ordered triples of action, red-aware called tile and source seat |
 | `scores`, `riichi`, `ippatsu`, `is_hand_concealed` | 4 each | Seat-relative scores centered at 250 simulator units and divided by 250, plus public flags |
