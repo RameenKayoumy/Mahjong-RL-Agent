@@ -403,6 +403,32 @@ The scorer switched 68,126 of 93,480 eligible choices (72.9%). The single-positi
 
 **Decision.** The two prespecified intervals both needed positive lower bounds. The position estimate was inconclusive and the complete-hand estimate showed a substantial loss. Keep the original PPO agent. This experiment supplies no support for feeding the current scorer’s labels into PPO. The mechanism of the loss remains open. The verified aggregate tables above are included in Git; detailed records are generated locally by the [runner](../scripts/run_discard_rollouts.py).
 
+## Five fresh PPO training seeds
+
+**Question.** If we start again from the same strong ukeire behavior clone, how often does a 460-update PPO run earn more points against hard bots, and how large is the average gain? The earlier +37.55 points/hand result came from seeds 43 and 44. Playing those policies on additional openings tightened our estimate of those two policies’ strength. This December 3 study trains five additional policies. The settings and endpoints below were chosen before running them.
+
+| Design choice | Fixed setting |
+|---|---|
+| Starting weights | The frozen `bc` member of the bundled seed-43 update-460 archive. Each new run starts at update zero with those same weights, a fresh Adam optimizer and its own opponent history. A fresh checkout includes the source archive. |
+| Independent runs | Training seeds **46, 47, 48, 49 and 50**. Each gets exactly **460 updates**. Keep every final policy, including any that score poorly during training. The original seeds 42–44 are historical context. |
+| Training recipe | Original structured ukeire actor and original critic, four-player no-red single hands, terminal net points / 10,000. Per opposing seat: 50% hard, 25% recent snapshot, 25% older snapshot. γ = 1, GAE λ = 0.95, clone KL coefficient 0.05, learning rate 0.0001, at least 512 learner decisions per update. Development evaluation uses hard bots every 10 updates. |
+| Fixed benchmark | The five endpoints and the frozen clone each face three original hard bots on opening seeds **27,000,000–27,004,095**, all four seats per deal. Each policy plays 16,384 hands, totaling **98,304 evaluation hands**. Policies sample legal moves using the standard evaluator. |
+
+**Run from a fresh Windows PowerShell window.** This single invocation trains the five seeds sequentially and then evaluates them. Use the same command after an interruption. Each seed checkpoints every update. The evaluation saves a block once all six policies finish the same 64 openings.
+
+```powershell
+Set-Location 'C:\Projects\Mahjong RL'
+$env:JAX_PLATFORMS = 'cpu'
+$env:JAX_COMPILATION_CACHE_DIR = Join-Path $PWD 'models/.jax-test-cache'
+.\.venv\Scripts\python.exe -u -m scripts.run_seed_reliability
+```
+
+**Primary estimate.** Subtract the clone’s points from PPO’s on the same deal and seat, average the four rotations, then average across openings and weight each of the five training seeds equally. The primary 95% interval independently resamples five training seeds and 4,096 opening deals with replacement, keeping the same sampled openings for all sampled policies (5,000 replicates, RNG seed 20261203). The report also gives the deal-only 95% interval conditional on these five fitted policies. With five fits the seed-and-deal interval is approximate. [Crossed bootstrap method](https://arxiv.org/abs/0712.1111)
+
+**Interpretation.** A primary interval entirely above zero supports an average improvement for the recipe on this benchmark. An interval spanning zero leaves the average gain unresolved; an interval entirely below zero favors the clone. Always show all five per-seed estimates, their deal-only intervals and the count with positive point estimates (ties count separately from gains). For example, a positive mean with several losing seeds would support an average gain while warning that an individual run can lose strength. Five observed signs give only a coarse picture of repeatability. This study conditions on one clone, one opponent benchmark and single-hand scoring.
+
+**Where to look.** The final line starts with `Study complete`. In `results/ukeire-ppo-seed-reliability/`, `reliability.csv` holds the primary mean, both intervals, the positive count and the standard deviation of seed-level gains. `per_seed.csv` gives the five paired comparisons. `summary.csv` and `games.csv` supply absolute points, wins, deal-ins and hand records. The checkpoints and training logs are in `models/ukeire-ppo-seed-reliability/seed-46/` through `seed-50/`. During training, check the active seed’s `training.csv` for actual games, table actions and learner decisions. The fixed count of updates can produce slightly different amounts of experience. [Experiment runner](../scripts/run_seed_reliability.py)
+
 ## Suggested paper layout
 
 - **Problem and methods.** Define the information boundary, full legal action space, terminal objective, decision-time discount and historical opponent sampler. Explain differences from Suphx, Meowjong, MahJax examples and AlphaHoldem. [Architecture and references](ARCHITECTURE.md)

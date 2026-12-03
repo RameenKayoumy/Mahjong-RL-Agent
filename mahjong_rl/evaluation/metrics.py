@@ -27,8 +27,8 @@ def choice_value_metrics(rows):
                 explained_variance=1 - (mse - bias**2) / target_var if target_var > 0 else None)
 
 
-def paired_points(candidate, reference):
-    """Compare identical deals/seats, bootstrapping deals as independent units."""
+def paired_deal_differences(candidate, reference):
+    """One candidate-minus-reference score per opening, in ascending seed order."""
     def panel(rows):
         return {(r["seed"], r["seat"]): r["net_points"] for r in rows}
     left, right = panel(candidate), panel(reference)
@@ -37,12 +37,21 @@ def paired_points(candidate, reference):
     deals = sorted({seed for seed, _ in left})
     if len(left) != 4 * len(deals) or any(seat not in range(4) for _, seat in left):
         raise ValueError("Every paired deal must cover all four seats")
-    diff = np.array([np.mean([left[seed, s] - right[seed, s] for s in range(4)]) for seed in deals])
+    return np.array([np.mean([left[seed, s] - right[seed, s] for s in range(4)]) for seed in deals])
+
+
+def deal_interval(diff):
+    """Summarize seat-averaged differences, resampling complete opening deals."""
     lo = hi = None
-    if len(deals) >= 8:
+    if len(diff) >= 8:
         samples = np.random.default_rng(123).choice(diff, size=(2000, len(diff))).mean(1)
         lo, hi = map(float, np.quantile(samples, [0.025, 0.975]))
-    return dict(deals=len(deals), paired_net_points=float(diff.mean()), ci_low=lo, ci_high=hi)
+    return dict(deals=len(diff), paired_net_points=float(diff.mean()), ci_low=lo, ci_high=hi)
+
+
+def paired_points(candidate, reference):
+    """Compare identical deals/seats, bootstrapping deals as independent units."""
+    return deal_interval(paired_deal_differences(candidate, reference))
 
 
 def game_row(ep, game, reward, scale):

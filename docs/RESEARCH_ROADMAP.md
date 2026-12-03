@@ -1,6 +1,6 @@
 # Mahjong research roadmap
 
-**Decision as of December 2, 2026.** Keep the original seed-43 PPO checkpoint at update 460 for downtime training and retain GAE lambda 0.95. The tested discard tie-breaker reduced score in complete hands. Additional independent PPO fits would address the uncertainty across training seeds in the main result. East–South placement transfer remains a separate evaluation for the paper.
+**Decision as of December 3, 2026.** Keep the original seed-43 PPO checkpoint at update 460 for downtime training and retain GAE lambda 0.95. The tested discard tie-breaker reduced score in complete hands. The next experiment measures how reliably PPO improves on the strong clone across five new training seeds. East–South placement transfer remains a separate evaluation for the paper. [Five-seed protocol and PowerShell command](EXPERIMENTS.md#five-fresh-ppo-training-seeds)
 
 ## What is already settled for this round
 
