@@ -1,6 +1,6 @@
 # Mahjong research roadmap
 
-**Decision as of December 3, 2026.** Keep the original PPO recipe as the control and seed 43 at update 460 as the downtime checkpoint. Against three ukeire-aware bots, all five frozen endpoints gained points over the clone. Their mean gain was +30.40 points/hand, with a primary 95% interval of −6.16 to +67.51. The next proposed training experiment replaces half of the original hard-bot slots with ukeire-aware bots and keeps historical opponents at 50%. Compare the two mixtures at equal budgets against both benchmark tables. [Transfer results and proposed comparison](EXPERIMENTS.md#ukeire-opponent-transfer-results)
+**Decision as of December 3, 2026.** Use the remaining training time to continue the established seed-43 policy from update 460 with its original PPO settings. The target for promotion is higher mean net score against the original MahJax hard bots. The team can write up the completed single-hand results now. Adding ukeire-aware bots to training and studying East–South placement remain optional future experiments. [Continuation and confirmation commands](DOWNTIME_TRAINING.md) · [Completed transfer results](EXPERIMENTS.md#ukeire-opponent-transfer-results)
 
 ## What is already settled for this round
 

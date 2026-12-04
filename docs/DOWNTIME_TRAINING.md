@@ -1,8 +1,8 @@
 # Team downtime training
 
-**Current pick · reviewed December 2, 2026** — Continue the original seed-43 ukeire PPO policy on CPU. Cloning or pulling the repository downloads the full [update-460 starting checkpoint](../models/ukeire-teacher-ppo-seed43-update0460.npz). Each laptop saves progress to its own `models/downtime/ukeire-teacher-ppo-seed43/latest.npz`.
+**Current pick for the original hard-bot goal · reviewed December 3, 2026.** Continue the seed-43 PPO policy with the original critic and ukeire discard features. Cloning or pulling the repository downloads the full [update-460 starting checkpoint](../models/ukeire-teacher-ppo-seed43-update0460.npz). Each laptop saves progress to its own `models/downtime/ukeire-teacher-ppo-seed43/latest.npz`.
 
-**Why this one?** At update 460, seed 43 gained **52.9 points per hand over the ukeire clone** against three hard bots on 4,096 fresh, seat-rotated deals (paired 95% interval +8.4 to +97.8). The subsequent two-seed comparison found no clear score gain from the enriched critic. Later downtime updates need their own evaluation. [Critic comparison](EXPERIMENTS.md#online-critic-results)
+**Why this one?** This exact checkpoint earned **+272.20, +332.62 and +332.05 net points per hand** against three original MahJax hard bots on three disjoint panels of 4,096 openings each, with four seat rotations per opening. The first panel’s 95% deal interval for its absolute score was +217.54 to +327.48. Seed 48 led the later five-seed panel at +329.15 on different openings. Those scores do not rank seeds 43 and 48 head-to-head. Seed 43 has repeated evidence on the project’s target and is the team’s established continuation. The scripted ukeire teacher supplied demonstrations. The resumed PPO league samples each opponent independently from 50% original hard, 25% recent snapshots and 25% older snapshots. [Frozen confirmation](EXPERIMENTS.md#frozen-ppo-confirmation-on-4096-new-deals) · [Five-seed results](EXPERIMENTS.md#five-seed-results)
 
 ## First time on a laptop
 
@@ -32,6 +32,16 @@ if ($LASTEXITCODE -ne 0 -or $progress.kind -ne 'training') { throw 'Could not re
 ```
 
 On first use, the block copies the bundled checkpoint into the local run directory. On later runs it picks up from the last save. Each session runs **500 more updates**, then exits. Starting at 460 targets 960. Change `500` for a longer or shorter session. Keep the laptop awake and plugged in. Training saves after every completed update and evaluates against hard bots every 10 updates. Press **Ctrl+C** to stop early.
+
+## Check whether the continuation earned a place in the paper
+
+The live run’s 32-deal development evaluations reuse the same deals. After the first block ends at update 960, compare that endpoint with both the frozen update-460 policy and a fourth original hard bot replacing the learned player. Every candidate faces three original hard bots on the same 4,096 fresh deals, with four seat rotations per deal. Run this before advancing the working checkpoint again. The example uses a separate output directory and assumes the CPU environment set above.
+
+```powershell
+.\.venv\Scripts\python.exe -u -m scripts.evaluate_agents models/downtime/ukeire-teacher-ppo-seed43/latest.npz --compare models/ukeire-teacher-ppo-seed43-update0460.npz hard --against hard --deals 4096 --seed 29000000 --workers 4 --output results/seed43-u960-hard
+```
+
+In `paired.csv`, the update-460 reference answers whether continuing PPO helped. The `hard` reference directly measures the learned seat’s advantage over substituting the bundled bot. Both differences are later policy minus reference, in points per hand. For the paper, retain update 460 as the established result unless the later model shows a gain over it on fresh deals. Before continuing past an evaluated endpoint, keep a versioned copy of its full `latest.npz` so you can recover that policy and its optimizer. For another candidate, use a different deal block and output directory.
 
 ## Hand off to another teammate
 
