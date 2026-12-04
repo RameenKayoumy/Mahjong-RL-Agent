@@ -4,7 +4,7 @@ Four-player Japanese Riichi Mahjong reinforcement learning for CMPSC 291K at UC 
 
 **Preparing the presentation?** Start with the [team presentation brief](docs/PRESENTATION_BRIEF.md). It includes the experimental question, model diagram instructions, measured results, a figure with editable data, and speaking notes for each part of the talk.
 
-On December 3, all five fresh PPO runs outscored their starting clone against the hard bots. The mean gain was +36.96 points per hand. The primary 95% interval over training seeds and deals was −1.09 to +75.44. [Five-seed results](docs/EXPERIMENTS.md#five-seed-results)
+The same five frozen PPO policies outscored their starting clone by an average of +36.96 points/hand against the original hard bots and +30.40 against the ukeire-aware hard bots. On the stronger table the clone averaged −44.98 and PPO averaged −14.58. The primary 95% interval for the gain on that table was −6.16 to +67.51. [Original benchmark](docs/EXPERIMENTS.md#five-seed-results) · [Transfer results](docs/EXPERIMENTS.md#ukeire-opponent-transfer-results)
 
 The December 2 discard study is complete. Allowing a public scorer to override tied discards cost 544.4 points per hand versus the frozen seed-43 PPO agent on 2,048 matched deals. The group’s training checkpoint remains seed 43 at update 460. [Discard study results](docs/EXPERIMENTS.md#discard-rollout-results)
 

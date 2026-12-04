@@ -43,6 +43,15 @@ Use **rows three and four** for the main RL result. Two frozen update-460 PPO po
 
 If asked whether PPO always helped, the earlier seed-42 pilot differed from its clone by **−6.6** points/hand (95% interval **−95.6 to +79.7**). This uncertainty motivated the two additional training seeds and larger evaluation. [Seed-42 pilot](EXPERIMENTS.md#teacher-result-and-the-clone-transfer-test)
 
+**Did the gain carry over to the stronger opponent?** Use this table alongside the figure. The five PPO policies and the starting clone were identical across both evaluations. Each lineup used its own 4,096 opening deals.
+
+| Three opponents at the table | Clone net points/hand | PPO net points/hand | PPO minus clone, 95% interval over seeds and deals |
+|---|---:|---:|---:|
+| Original hard bots | +273.25 | +310.22 | +36.96 [−1.09, +75.44] |
+| Ukeire-aware hard bots | −44.98 | −14.58 | +30.40 [−6.16, +67.51] |
+
+All five policies scored above the clone on both panels. Against the ukeire-aware table the average PPO policy still lost points. Its lead over the clone was small enough that either sign remains plausible. [Transfer results](EXPERIMENTS.md#ukeire-opponent-transfer-results)
+
 ### 6. What did we try when the PPO gain was small?
 
 Using full-hand returns (λ = 1) changed score by **−28.5** points/hand versus λ = 0.95 (95% interval **−62.2 to +5.2**). Giving the critic six public hand-quality features raised the fraction of return variance it explained on both seeds, from **3.19% to 4.10%** and **2.82% to 3.79%** on each actor’s own choice turns. The resulting actors’ average score changed by **−5.7** (95% interval **−38.1 to +29.3**). We retained λ = 0.95 and the original critic. [Return experiment](EXPERIMENTS.md#run-the-return-estimator-and-critic-experiments) · [Critic experiment](EXPERIMENTS.md#online-critic-results)
@@ -57,4 +66,4 @@ Using full-hand returns (λ = 1) changed score by **−28.5** points/hand versus
 | Teacher and imitation | Slides 3–4. Walk through one tied discard and explain the rows and columns of the four-clone table. | [Teacher and feature controls](EXPERIMENTS.md#control-for-the-teacher-and-the-ukeire-input) |
 | RL and conclusions | Slides 5–6. Use the supplied figure, identify each reference, and distinguish measured gain from follow-up hypotheses. | [Experiment chronology](../experiments/experiment_log.md) · [Research roadmap](RESEARCH_ROADMAP.md) |
 
-For questions about scope, every score above is for **single-hand, four-player, no-red Riichi Mahjong** against the original hard bots. The next experiment evaluates the same five frozen PPO policies and clone against three ukeire-aware opponents. Results are pending. Full-match rank, human strength and the benefit of historical opponents relative to hard-only training remain open. [Transfer experiment](EXPERIMENTS.md#frozen-ppo-transfer-to-ukeire-aware-opponents) · [Research roadmap](RESEARCH_ROADMAP.md)
+For questions about scope, all scores above concern **single-hand, four-player, no-red Riichi Mahjong** against scripted opponents. The next proposed PPO experiment changes how often the learner faces ukeire-aware opponents in training and measures its performance on both tables. Full-match rank, human strength and the benefit of historical opponents relative to hard-only training remain open. [Research roadmap](RESEARCH_ROADMAP.md)

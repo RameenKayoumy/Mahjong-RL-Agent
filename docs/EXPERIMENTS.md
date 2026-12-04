@@ -17,6 +17,8 @@ Keep GAE lambda at **0.95**. Full-hand returns at lambda 1.0 gave an average cha
 
 The completed discard experiment tested a different use of terminal scores. A public scorer trained on simulated alternatives had an uncertain effect on individual held-out choices and lost **544.4 points per complete hand** against the frozen seed-43 control (paired 95% interval −643.9 to −446.9). Both faced the same three hard bots. Keep the existing PPO policy and close this version of the discard intervention. [Discard rollout results](#discard-rollout-results)
 
+Against three ukeire-aware hard bots, the same five PPO policies each scored above their clone. The clone averaged **−44.98** and PPO averaged **−14.58** net points per hand. The paired gain was **+30.40** (primary 95% interval over seeds and deals **−6.16 to +67.51**). Transfer remains unresolved under the prespecified rule. [Transfer results](#ukeire-opponent-transfer-results)
+
 ## Questions and hypotheses
 
 1. Does four-player PPO from random initialization improve mean hand score against a fixed rule-based table? Compare the starting network and later checkpoints on identical opening deals.
@@ -472,6 +474,26 @@ The five-seed run already produced the six inputs on this laptop. On a different
 **Primary endpoint and decision.** Compute PPO minus clone in net Mahjong points per hand on the same deal and seat. Average the four rotations, then weight each opening and each training seed equally. As in the previous study, the primary 95% interval resamples both training seeds and opening deals (5,000 replicates). An interval above zero supports transfer of the average PPO gain to this table. One below zero favors the clone. One spanning zero leaves transfer across fits unresolved. With five training seeds, the interval is approximate. The deal-only interval separately describes these five saved policies. All five individual gains are reported. A positive relative gain can occur even if both agents lose points against these opponents; read the absolute scores alongside the paired result.
 
 **Outputs.** After `Transfer evaluation complete`, read `results/ukeire-ppo-opponent-transfer/transfer.csv` for the mean, both intervals and the number of positive seeds. `per_seed.csv` contains individual gains and deal-only intervals. `summary.csv` reports absolute scores, wins, deal-ins and the number of discards the three opponents actually changed per hand (`opponent_ukeire_overrides_per_hand`). `games.csv` has the seat-level records. The previous **+36.96** against original hard bots is context from different openings. The current paired estimate measures PPO versus clone **within the ukeire-aware table**. [Previous results](#five-seed-results) · [Evaluation runner](../scripts/evaluate_ukeire_transfer.py)
+
+### Ukeire opponent transfer results
+
+All six frozen policies played the full 4,096 opening deals in each of four seats, totaling **98,304 hands**. All 64 saved blocks matched the checkpoint hashes and opponent specified in the protocol. The three scripted opponents changed 747,824 discards with their ukeire rule, or 7.61 per hand across the table. The PPO and clone seats made zero scripted overrides. The hand records reproduced every paired estimate and interval below.
+
+| Focal policy | Net points/hand | Paired gain over clone | 95% interval over deals |
+|---|---:|---:|---:|
+| Frozen starting clone | −44.98 | Reference | |
+| PPO seed 46 | −19.62 | +25.36 | −18.53 to +65.43 |
+| PPO seed 47 | −33.96 | +11.02 | −35.27 to +55.40 |
+| PPO seed 48 | +11.94 | +56.92 | +12.51 to +102.61 |
+| PPO seed 49 | −18.89 | +26.09 | −15.15 to +67.20 |
+| PPO seed 50 | −12.37 | +32.60 | −9.80 to +71.99 |
+| Equal-weight PPO mean | **−14.58** | **+30.40** | **−2.27 to +62.05** |
+
+**Primary result.** The 95% interval resampling training seeds and deals was **−6.16 to +67.51** points per hand. All five fitted policies had a positive paired estimate. They shared the same openings and clone, so these signs are correlated. Both the primary and the deal-only intervals include zero. The direction agrees with the +36.96 observed against the original hard bots on a different panel. The two panels did not pair openings across opponent lineups.
+
+**Playing strength.** The five PPO policies won 22.59% of hands on average and dealt in on 15.38%. The clone won 21.99% and dealt in on 15.45%. Seed 48 was the only policy with a positive absolute point estimate. Its absolute score interval was −39.73 to +65.18. The study leaves open whether any PPO policy can reliably earn positive net points against this table.
+
+**Next training comparison.** Keep the current PPO recipe as the control. Test changing the scripted half of the league to equal parts original hard and ukeire-aware hard. Each opposing seat would then independently draw 25% original hard, 25% ukeire-aware hard and 50% historical policies. Start from the same clone and match training seeds and the 460-update budget so the opponent mixture is the intervention. Evaluate both arms on the same fresh openings within each lineup. Use the ukeire-aware table for the primary comparison and the original hard table to check whether improved play comes at a cost there.
 
 ## Suggested paper layout
 
