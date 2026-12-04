@@ -1,6 +1,6 @@
 # Mahjong research roadmap
 
-**Decision as of December 3, 2026.** Use the remaining training time to continue the established seed-43 policy from update 460 with its original PPO settings. The target for promotion is higher mean net score against the original MahJax hard bots. The team can write up the completed single-hand results now. Adding ukeire-aware bots to training and studying East–South placement remain optional future experiments. [Continuation and confirmation commands](DOWNTIME_TRAINING.md) · [Completed transfer results](EXPERIMENTS.md#ukeire-opponent-transfer-results)
+**Decision as of December 4, 2026.** Seed 43 at update 10,300 is the reference for the original hard-bot goal. It gained 63.87 points per hand over update 460 on fresh deals (95% interval +12.47 to +115.58). The team can report that result now. If further downtime is available, compare update 11,300 with the frozen 10,300 policy on a new panel. Adding ukeire-aware training opponents and studying East–South placement remain optional experiments. [Results](EXPERIMENTS.md#seed-43-after-10300-ppo-updates) · [Team commands](DOWNTIME_TRAINING.md)
 
 ## What is already settled for this round
 

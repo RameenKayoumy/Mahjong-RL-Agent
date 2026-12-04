@@ -3,7 +3,11 @@
 <a id="findings-through-december-1-2026"></a>
 <a id="findings-through-december-2-2026"></a>
 
-## Findings through December 3, 2026
+<a id="findings-through-december-3-2026"></a>
+
+## Findings through December 4, 2026
+
+Continuing seed 43 from update 460 to 10,300 gained **63.87 net points per hand** against the original hard bots (paired 95% interval **+12.47 to +115.58**). The later checkpoint averaged **+368.28** points per hand and outscored a hard bot substituted into its seat by **424.68** points per hand. This measures the payoff from further PPO training for one seed with the same behavior clone. [Continuation results](#seed-43-after-10300-ppo-updates)
 
 For slides, use the [team presentation brief](PRESENTATION_BRIEF.md) and its repository-backed figure. The sections below preserve the questions and decisions at the time of each experiment. Detailed paths under `results/` refer to locally generated run outputs.
 
@@ -494,6 +498,26 @@ All six frozen policies played the full 4,096 opening deals in each of four seat
 **Playing strength.** The five PPO policies won 22.59% of hands on average and dealt in on 15.38%. The clone won 21.99% and dealt in on 15.45%. Seed 48 was the only policy with a positive absolute point estimate. Its absolute score interval was −39.73 to +65.18. The study leaves open whether any PPO policy can reliably earn positive net points against this table.
 
 **Optional future training comparison.** Keep the current PPO recipe as the control. Test changing the scripted half of the league to equal parts original hard and ukeire-aware hard. Each opposing seat would then independently draw 25% original hard, 25% ukeire-aware hard and 50% historical policies. Start from the same clone and match training seeds and the 460-update budget so the opponent mixture is the intervention. Evaluate both arms on the same fresh openings within each lineup. Use the ukeire-aware table for the primary comparison and the original hard table to check whether improved play comes at a cost there. The team’s immediate priority is [continuing seed 43 against the original hard-bot benchmark](DOWNTIME_TRAINING.md).
+
+## Seed 43 after 10,300 PPO updates
+
+The team continued the original seed-43 run from update 460 to update 10,300 with the same clone, reward, opponent mixture and PPO settings. The saved training history through update 460 matches the archived checkpoint. The continuation added 339,820 completed training hands and 5,350,618 learner decisions. Both endpoints therefore share the same pretraining and the same first 460 PPO updates.
+
+The final scheduled check gave **+700** net points per hand. Each scheduled check reused the same 32 openings in four seats. The average of the first 100 scheduled scores after resuming was +344. The last 100 averaged +520. These observations can describe the training monitor. The test of improved play uses fresh deals.
+
+The selected endpoint is where training stopped. The primary comparison is **update 10,300 minus update 460** in net points per single hand. A second comparison replaces the focal learner with the original MahJax hard bot. All three candidates face three original hard bots on the 4,096 openings previously reserved for the continuation, seeds 29,000,000 through 29,004,095, with each candidate in all four seats. The analysis averages the four paired differences per opening and bootstraps those 4,096 means (2,000 replicates). The uncertainty describes new openings for this training seed.
+
+**Completed December 4.** All three policies covered all 4,096 openings in four seats, yielding 16,384 seat outcomes per policy. The 49,152 saved records reproduce the scores, win rates, deal-in rates and both paired score intervals.
+
+| Focal policy against three original hard bots | Net points per hand | Hand win rate | Deal-in rate |
+|---|---:|---:|---:|
+| Original hard bot | −56.40 | 20.20% | 14.16% |
+| PPO update 460 | +304.41 | 26.36% | 13.19% |
+| PPO update 10,300 | **+368.28** | **26.71%** | **13.06%** |
+
+Update 10,300 gained **+63.87 points per hand over update 460** (paired 95% interval **+12.47 to +115.58**) and **+424.68 over the original hard bot** (**+367.21 to +481.42**). The all-hard table can average below zero because unclaimed riichi deposits can remain on the table at single-hand termination. Against the original hard benchmark, update 10,300 is the team's new reference. This comparison establishes a gain over the full 9,840 additional updates for seed 43. It leaves the timing of that gain and reproducibility across long training runs open.
+
+To reproduce the comparison, run `python -u -m scripts.evaluate_seed43_continuation` from the repository root in the project environment. The runner verifies the frozen checkpoint hashes and reuses complete blocks. The results are in `results/seed43-u10300-hard/paired.csv`, `summary.csv` and `games.csv`. [Team checkpoint and continuation instructions](DOWNTIME_TRAINING.md)
 
 ## Suggested paper layout
 

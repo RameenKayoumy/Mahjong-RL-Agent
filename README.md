@@ -6,7 +6,7 @@ Four-player Japanese Riichi Mahjong reinforcement learning for CMPSC 291K at UC 
 
 The same five frozen PPO policies outscored their starting clone by an average of +36.96 points/hand against the original hard bots and +30.40 against the ukeire-aware hard bots. On the stronger table the clone averaged −44.98 and PPO averaged −14.58. The primary 95% interval for the gain on that table was −6.16 to +67.51. [Original benchmark](docs/EXPERIMENTS.md#five-seed-results) · [Transfer results](docs/EXPERIMENTS.md#ukeire-opponent-transfer-results)
 
-The December 2 discard study is complete. Allowing a public scorer to override tied discards cost 544.4 points per hand versus the frozen seed-43 PPO agent on 2,048 matched deals. The group’s training checkpoint remains seed 43 at update 460. [Discard study results](docs/EXPERIMENTS.md#discard-rollout-results)
+Continuing seed 43 from 460 to 10,300 PPO updates raised mean score from **+304.41 to +368.28 points per hand** on 4,096 fresh openings against the original hard bots. The paired gain was **+63.87** (95% interval **+12.47 to +115.58**). Update 10,300 is the group’s current checkpoint. [Continuation results](docs/EXPERIMENTS.md#seed-43-after-10300-ppo-updates)
 
 ## Windows quick start
 
