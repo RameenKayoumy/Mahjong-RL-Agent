@@ -7,6 +7,8 @@
 
 ## Findings through December 4, 2026
 
+With only its newest snapshot in all three opposing seats, seed 43 gained **120.17 net points per hand** from update 460 to 10,300 (paired 95% interval **+65.67 to +174.00**). At update 10,300 it scored **26.57** above the mixed league on the same openings (**−25.58 to +79.63**). This run demonstrates further PPO learning with entirely learned opponents after cloning. The better opponent mixture remains unresolved. [Long self-play comparison](#newest-snapshot-self-play-at-update-10300)
+
 Continuing seed 43 from update 460 to 10,300 gained **63.87 net points per hand** against the original hard bots (paired 95% interval **+12.47 to +115.58**). The later checkpoint averaged **+368.28** points per hand and outscored a hard bot substituted into its seat by **424.68** points per hand. This measures the payoff from further PPO training for one seed with the same behavior clone. [Continuation results](#seed-43-after-10300-ppo-updates)
 
 For slides, use the [team presentation brief](PRESENTATION_BRIEF.md) and its repository-backed figure. The sections below preserve the questions and decisions at the time of each experiment. Detailed paths under `results/` refer to locally generated run outputs.
@@ -518,6 +520,30 @@ The selected endpoint is where training stopped. The primary comparison is **upd
 Update 10,300 gained **+63.87 points per hand over update 460** (paired 95% interval **+12.47 to +115.58**) and **+424.68 over the original hard bot** (**+367.21 to +481.42**). The all-hard table can average below zero because unclaimed riichi deposits can remain on the table at single-hand termination. Against the original hard benchmark, update 10,300 is the team's new reference. This comparison establishes a gain over the full 9,840 additional updates for seed 43. It leaves the timing of that gain and reproducibility across long training runs open.
 
 To reproduce the comparison, run `python -u -m scripts.evaluate_seed43_continuation` from the repository root in the project environment. The runner verifies the frozen checkpoint hashes and reuses complete blocks. The results are in `results/seed43-u10300-hard/paired.csv`, `summary.csv` and `games.csv`. [Team checkpoint and continuation instructions](DOWNTIME_TRAINING.md)
+
+## Newest-snapshot self-play at update 460
+
+Starting from the same ukeire teacher clone and training seed 43, the new PPO run assigned the newest frozen snapshot to all three opponent seats. The training log confirms that every opposing seat used the expected snapshot in all 460 updates (16,080 hands). The control used the existing 50% hard, 25% recent and 25% older mixture. Both policies retained the same teacher KL penalty.
+
+Each candidate played three original hard bots on the same 4,096 fresh openings beginning at seed 31,000,000, from all four seats. Newest-only PPO averaged **+336.42** net points per hand, mixed PPO **+332.17**, and the starting clone **+275.18**. Newest-only minus mixed was **+4.25** points per hand (paired 95% interval **−45.69 to +56.02**). Newest-only minus clone was **+61.24** (**+13.40 to +109.91**). PPO improved on the clone with entirely learned opponents during this run. The comparison leaves the better opponent mixture unresolved at update 460. The update-10,300 mixed checkpoint remains the team's reference. [Paired results](../results/ukeire-recent-only-seed43-u0460/paired.csv)
+
+## Newest-snapshot self-play at update 10,300
+
+The December 4 continuation reached 10,300 PPO updates with seed 43. Across 364,264 training hands and 5,598,110 learner decisions, the opponent log records three copies of the newest frozen snapshot in every game. The starting policy and frozen KL reference came from the same ukeire teacher clone as the mixed league.
+
+On fresh opening seeds 32,000,000 through 32,004,095, all three candidates played all four seats against three original MahJax hard bots. We verified all 49,152 seat outcomes and reproduced both paired 95% intervals by resampling whole opening deals.
+
+| Focal policy | Net points per hand | Hand win rate | Deal-in rate |
+|---|---:|---:|---:|
+| Newest-only PPO at 10,300 | +415.23 | 26.52% | 12.35% |
+| Mixed-league PPO at 10,300 | +388.65 | 27.33% | 12.87% |
+| Newest-only PPO at 460 | +295.06 | 25.67% | 13.06% |
+
+**Training recipe.** Newest-only minus mixed at 10,300 was **+26.57 points per hand** (paired 95% interval **−25.58 to +79.63**). This single-seed comparison leaves room for an advantage in either direction. Keep the mixed update-10,300 checkpoint as the team reference.
+
+**Learning within self-play.** Newest-only at 10,300 minus its own update 460 was **+120.17 points per hand** (**+65.67 to +174.00**). The mixed league’s previously reported +63.87 improvement came from a different set of openings. The direct comparison of the two update-10,300 endpoints above answers which scored higher at equal training updates.
+
+The frozen local endpoint is `models/ukeire-recent-only-seed43/update-10300.npz` (SHA-256 `92a2c35ad62df1288d74ede9b0dbd3770744545f40bffeffc8fd51001c70fc45`). [Paired differences](../results/ukeire-recent-only-seed43-u10300/paired.csv) · [Absolute scores](../results/ukeire-recent-only-seed43-u10300/summary.csv)
 
 ## Suggested paper layout
 
