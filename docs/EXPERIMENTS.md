@@ -11,6 +11,8 @@ With only its newest snapshot in all three opposing seats, seed 43 gained **120.
 
 Continuing seed 43 from update 460 to 10,300 gained **63.87 net points per hand** against the original hard bots (paired 95% interval **+12.47 to +115.58**). The later checkpoint averaged **+368.28** points per hand and outscored a hard bot substituted into its seat by **424.68** points per hand. This measures the payoff from further PPO training for one seed with the same behavior clone. [Continuation results](#seed-43-after-10300-ppo-updates)
 
+A further 1,000 updates, to update 11,300, gained **+33.10 points per hand** over update 10,300 on 4,096 new openings (paired 95% interval **−16.55 to +81.47**). The interval includes zero, so seed 43 appears to have plateaued against the hard benchmark. [Extension results](#seed-43-after-11300-ppo-updates)
+
 For slides, use the [team presentation brief](PRESENTATION_BRIEF.md) and its repository-backed figure. The sections below preserve the questions and decisions at the time of each experiment. Detailed paths under `results/` refer to locally generated run outputs.
 
 The clearest gain came from changing how the agent learns discards. A shared discard scorer and a larger demonstration set first brought the agent close to hard-bot strength. On fresh deals, a scripted teacher that used pre-tenpai ukeire (the number of unseen tile copies that improve the hand) gained **219 points per hand** over the original hard bot. Its clone with the explicit feature gained **216** over the original clone. A four-clone comparison found that exposing ukeire helped most when the teacher used it to choose actions. [Teacher and clone transfer](#teacher-result-and-the-clone-transfer-test) · [Four-clone comparison](#stronger-teacher-clone-without-explicit-ukeire)
@@ -545,6 +547,30 @@ On fresh opening seeds 32,000,000 through 32,004,095, all three candidates playe
 
 The frozen local endpoint is `models/ukeire-recent-only-seed43/update-10300.npz` (SHA-256 `92a2c35ad62df1288d74ede9b0dbd3770744545f40bffeffc8fd51001c70fc45`). [Paired differences](../results/ukeire-recent-only-seed43-u10300/paired.csv) · [Absolute scores](../results/ukeire-recent-only-seed43-u10300/summary.csv)
 
+## Seed 43 after 11,300 PPO updates
+
+The team resumed seed 43 from the update-10,300 checkpoint for another 1,000 updates, to update 11,300. The clone, reward, opponent mixture and PPO settings were unchanged. The saved training history through update 10,300 matches the archived checkpoint. The extension added 34,752 completed training hands and 542,583 learner decisions on a laptop CPU in about 41 minutes. The checkpoint is `models/ukeire-teacher-ppo-seed43-update11300.npz` (SHA-256 `cf9d7538…9023d4`).
+
+On the development panel, the first 50 scheduled checks after resuming averaged +413 net points per hand and the last 50 averaged +518. These checks reuse 32 openings, so they describe the training monitor only.
+
+The test compares update 11,300 with update 10,300 against three original hard bots on 4,096 new openings (evaluation seed 30,000,000), with each policy in all four seats. These openings differ from the panel used for the 10,300 section, so absolute scores in the two sections are not directly comparable. The paired difference uses the same openings for both policies.
+
+**Completed December 5.** Both policies covered all 4,096 openings in four seats, yielding 16,384 seat outcomes per policy.
+
+| Focal policy against three original hard bots | Net points per hand (95% interval) | Hand win rate | Deal-in rate |
+|---|---:|---:|---:|
+| PPO update 10,300 | +388.43 (+330.47 to +442.04) | 26.85% | 12.68% |
+| PPO update 11,300 | **+421.53** (+365.43 to +478.35) | **28.28%** | **12.61%** |
+
+Update 11,300 gained **+33.10 points per hand over update 10,300** (paired 95% interval **−16.55 to +81.47**). The interval includes zero, so the extra 1,000 updates did not produce a resolved improvement. Together with the smaller per-update gain from 460 to 10,300, this indicates that seed 43 has largely plateaued against the hard benchmark. Update 10,300 remains the reference for claims that need a significant result. Update 11,300 is the strongest checkpoint by point estimate. [Learning-curve figure](../report/figures/learning-curve.png)
+
+To reproduce the comparison, run from the repository root in the project environment:
+
+```
+python -u -m scripts.evaluate_agents models/ukeire-teacher-ppo-seed43-update11300.npz --compare models/ukeire-teacher-ppo-seed43-update10300.npz --against hard --deals 4096 --seed 30000000 --workers 4 --output results/seed43-u11300-hard
+```
+
+The results are written to `results/seed43-u11300-hard/paired.csv`, `summary.csv` and `games.csv`. To regenerate the figure, run `python report/figures/plot_learning_curve.py`.
 ## Suggested paper layout
 
 - **Problem and methods.** Define the information boundary, full legal action space, terminal objective, decision-time discount and historical opponent sampler. Explain differences from Suphx, Meowjong, MahJax examples and AlphaHoldem. [Architecture and references](ARCHITECTURE.md)
