@@ -5,7 +5,13 @@
 
 <a id="findings-through-december-3-2026"></a>
 
-## Findings through December 4, 2026
+<a id="findings-through-december-4-2026"></a>
+
+## Findings through December 5, 2026
+
+For the paper section comparing all three training methods, see the [training opponent comparison](TRAINING_OPPONENT_COMPARISON.md). It includes the common test panel, all six paired score differences and the figure data.
+
+Training only against the original hard bots gained **108.49 points per hand** over the starting clone at update 10,300 (paired 95% interval **+55.20 to +158.31**). All three seed-43 PPO policies outscored the same clone on this fresh panel. Hard-only and mixed training finished **0.09 points per hand apart**. The comparison leaves the ordering of the three training recipes unresolved. [Hard-only comparison](#hard-only-training-at-update-10300)
 
 With only its newest snapshot in all three opposing seats, seed 43 gained **120.17 net points per hand** from update 460 to 10,300 (paired 95% interval **+65.67 to +174.00**). At update 10,300 it scored **26.57** above the mixed league on the same openings (**−25.58 to +79.63**). This run demonstrates further PPO learning with entirely learned opponents after cloning. The better opponent mixture remains unresolved. [Long self-play comparison](#newest-snapshot-self-play-at-update-10300)
 
@@ -544,6 +550,29 @@ On fresh opening seeds 32,000,000 through 32,004,095, all three candidates playe
 **Learning within self-play.** Newest-only at 10,300 minus its own update 460 was **+120.17 points per hand** (**+65.67 to +174.00**). The mixed league’s previously reported +63.87 improvement came from a different set of openings. The direct comparison of the two update-10,300 endpoints above answers which scored higher at equal training updates.
 
 The frozen local endpoint is `models/ukeire-recent-only-seed43/update-10300.npz` (SHA-256 `92a2c35ad62df1288d74ede9b0dbd3770744545f40bffeffc8fd51001c70fc45`). [Paired differences](../results/ukeire-recent-only-seed43-u10300/paired.csv) · [Absolute scores](../results/ukeire-recent-only-seed43-u10300/summary.csv)
+
+## Hard-only training at update 10,300
+
+Starting from the same ukeire behavior clone with training seed 43, the learner faced three original MahJax hard bots in every training hand. The opponent log confirmed this for all 10,300 updates, totaling 346,092 hands, 5,601,649 learner decisions and 22,218,894 table actions. The mixed and newest-only endpoints had the same update budget and frozen teacher.
+
+All four policies faced three original hard bots on fresh opening seeds 33,000,000 through 33,004,095. Each policy played all four seats per opening. The 65,536 seat outcomes reproduce the absolute scores and the three planned paired comparisons. Each interval below resamples 4,096 whole openings with 2,000 bootstrap replicates.
+
+| Focal policy | Net points per hand | Hand win rate | Deal-in rate |
+|---|---:|---:|---:|
+| Hard-only PPO | +349.69 | 27.62% | 13.03% |
+| Mixed-league PPO | +349.77 | 26.89% | 13.04% |
+| Newest-only self-play PPO | +370.43 | 26.23% | 12.55% |
+| Starting behavior clone | +241.20 | 25.05% | 13.28% |
+
+| Comparison in points per hand | Paired difference | 95% interval over openings |
+|---|---:|---:|
+| Hard-only minus mixed (primary) | −0.09 | −50.81 to +46.36 |
+| Hard-only minus newest-only | −20.74 | −75.72 to +29.07 |
+| Hard-only minus clone | +108.49 | +55.20 to +158.31 |
+
+Hard-only PPO won the most hands, while newest-only self-play earned the most points per hand. The paired score intervals leave the strongest recipe unresolved. Additional comparisons computed from the same saved hands give mixed minus clone **+108.58** (+60.74 to +158.12), newest-only minus clone **+129.23** (+77.14 to +179.91), and newest-only minus mixed **+20.65** (−30.14 to +71.12). These are individual deal intervals for the fixed seed-43 policies. Replication with independent training seeds would address how reliably these gains recur. Keep the mixed update-10,300 checkpoint as the team reference.
+
+The frozen local hard-only endpoint is `models/ukeire-hard-only-seed43/update-10300.npz` (SHA-256 `f2511fe97ac9381b5a82e09f3ce2c9c9e69c71c4375f1fc51b7d1f7883094237`). [Planned paired differences](../results/ukeire-hard-only-seed43-u10300/paired.csv) · [Absolute scores](../results/ukeire-hard-only-seed43-u10300/summary.csv)
 
 ## Suggested paper layout
 

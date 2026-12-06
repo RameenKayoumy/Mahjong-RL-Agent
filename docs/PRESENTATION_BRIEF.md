@@ -56,6 +56,10 @@ All five policies scored above the clone on both panels. Against the ukeire-awar
 
 ### 6. What did we try when the PPO gain was small?
 
+For the three-way comparison, use [Figure 1 and its accompanying results](TRAINING_OPPONENT_COMPARISON.md#results-at-10300-updates). The upper panel compares training opponents. The lower panel shows what PPO added to the clone.
+
+**Does training exclusively against the benchmark bot help?** On a common panel of 4,096 fresh openings, the starting clone earned +241.20 net points per hand. At update 10,300, hard-only PPO earned +349.69, mixed PPO +349.77 and newest-only PPO +370.43. Hard-only beat the clone by 108.49 points per hand (paired 95% interval +55.20 to +158.31). Its difference from mixed was −0.09 (−50.81 to +46.36). For seed 43, PPO improved on imitation under all three opponent choices. The score differences among training recipes remain unresolved. [Four-policy comparison](EXPERIMENTS.md#hard-only-training-at-update-10300)
+
 **Did PPO need scripted opponents during training?** Starting from the same behavior clone, seed 43 faced only the newest frozen network for 10,300 PPO updates. On 4,096 fresh hard-bot openings it gained **120.17 points per hand** over its own update 460 (95% interval **+65.67 to +174.00**). Its lead over the mixed-league policy at 10,300 was **26.57 points per hand** (**−25.58 to +79.63**). PPO improved with learned opponents alone for this seed. Which recipe performs better remains open. [Matched comparison](EXPERIMENTS.md#newest-snapshot-self-play-at-update-10300)
 
 Using full-hand returns (λ = 1) changed score by **−28.5** points/hand versus λ = 0.95 (95% interval **−62.2 to +5.2**). Giving the critic six public hand-quality features raised the fraction of return variance it explained on both seeds, from **3.19% to 4.10%** and **2.82% to 3.79%** on each actor’s own choice turns. The resulting actors’ average score changed by **−5.7** (95% interval **−38.1 to +29.3**). We retained λ = 0.95 and the original critic. [Return experiment](EXPERIMENTS.md#run-the-return-estimator-and-critic-experiments) · [Critic experiment](EXPERIMENTS.md#online-critic-results)
