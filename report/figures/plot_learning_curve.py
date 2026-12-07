@@ -20,13 +20,13 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
-CHECKPOINT = ROOT / "models" / "ukeire-teacher-ppo-seed43-update11300.npz"
-# Fresh 4,096-opening evaluations against three hard bots, from docs/EXPERIMENTS.md
-# (seed-43-after-10300-ppo-updates and seed-43-after-11300-ppo-updates). They are
-# independent of the repeated 32-opening development panel in the training log.
-# Updates 460 and 10,300 share one deal panel (seed 29,000,000). Update 11,300 was
-# compared with 10,300 on a second panel (seed 30,000,000), where 10,300 scored +388.
-FRESH = ((460, 304.41), (10_300, 368.28), (11_300, 421.53))
+CHECKPOINT = ROOT / "models" / "ukeire-teacher-ppo-seed43-update26000.npz"
+# Fresh 4,096-opening evaluations against three hard bots, from docs/EXPERIMENTS.md.
+# They are independent of the repeated 32-opening development panel in the training log.
+# Update 460 is from the seed-29,000,000 panel. Updates 10,300, 11,300 and 26,000 share
+# the seed-33,000,000 panel (training-opponent comparison and the 26,000-update test),
+# so those three diamonds are directly comparable with each other.
+FRESH = ((460, 304.41), (10_300, 349.77), (11_300, 472.86), (26_000, 450.82))
 STANDARD_BUDGET = 460  # Update count used by every multi-seed PPO comparison.
 INK, MUTED, GRID = "#142b3c", "#405a6d", "#dbe4ea"
 SCORE, ENTROPY, KL = "#2e5484", "#096c70", "#7a4f9a"
@@ -93,10 +93,10 @@ def main():
     score_ax.scatter(eval_update, eval_points, s=8, color=SCORE, alpha=0.18, linewidths=0)
     score_ax.plot(eval_update, eval_smooth, color=SCORE, linewidth=2)
     fresh_x, fresh_y = zip(*FRESH)
-    score_ax.scatter(fresh_x, fresh_y, s=70, marker="D", color=INK, edgecolors="white",
+    score_ax.scatter(fresh_x, fresh_y, s=95, marker="D", color=INK, edgecolors="white",
                      linewidths=2, zorder=4, clip_on=False)
-    # The last two diamonds sit close together: one label below, one above.
-    offsets = {460: (10, -20), 10_300: (-10, -24), 11_300: (-10, 14)}
+    # 10,300 and 11,300 sit close together: one label below, one above.
+    offsets = {460: (9, -16), 10_300: (-9, -16), 11_300: (9, 9), 26_000: (-9, 12)}
     for x, y in FRESH:
         dx, dy = offsets.get(x, (10, -20))
         score_ax.annotate(f"{x:,}: {y:+.0f}", (x, y), xytext=(dx, dy),
@@ -107,8 +107,10 @@ def main():
     score_ax.text(update[-1], 1130, f"Line: development panel, "
                   f"{args.eval_window}-evaluation moving average ({args.eval_window * 10} updates)",
                   color=INK, size=10, ha="right")
-    score_ax.text(update[-1] * 0.5, -310, "Faint dots: individual evaluations on the same 32 openings × 4 seats. "
-                  "Diamonds: fresh 4,096-opening evaluations (update: net points).", color=MUTED, size=9.5, ha="center")
+    score_ax.text(update[-1] * 0.5, -235, "Faint dots: individual evaluations on the same 32 openings × 4 seats. "
+                  "Diamonds: fresh 4,096-opening evaluations.\n"
+                  "Update 460 is from one panel; 10,300, 11,300 and 26,000 share a second panel.",
+                  color=MUTED, size=9, ha="center", va="top", linespacing=1.4)
     score_ax.set_ylim(-400, 1250)
 
     style(entropy_ax, "Policy entropy\n(nats)")

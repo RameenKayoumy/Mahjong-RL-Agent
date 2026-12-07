@@ -26,6 +26,7 @@ venv/
 !/models/ukeire-teacher-ppo-seed43-update0460.npz
 !/models/ukeire-teacher-ppo-seed43-update10300.npz
 !/models/ukeire-teacher-ppo-seed43-update11300.npz
+!/models/ukeire-teacher-ppo-seed43-update26000.npz
 
 # Training logs
 /results/*

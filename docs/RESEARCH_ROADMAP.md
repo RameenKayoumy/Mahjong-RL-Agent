@@ -1,6 +1,6 @@
 # Mahjong research roadmap
 
-**Decision as of December 4, 2026.** Seed 43 at update 10,300 is the reference for the original hard-bot goal. It gained 63.87 points per hand over update 460 on fresh deals (95% interval +12.47 to +115.58). The team can report that result now. If further downtime is available, compare update 11,300 with the frozen 10,300 policy on a new panel. Adding ukeire-aware training opponents and studying East–South placement remain optional experiments. [Results](EXPERIMENTS.md#seed-43-after-10300-ppo-updates) · [Team commands](DOWNTIME_TRAINING.md)
+**Decision as of December 6, 2026.** Seed 43 at update 11,300 is the reference for the original hard-bot goal. Update 10,300 gained 63.87 points per hand over update 460 on fresh deals (95% interval +12.47 to +115.58), and update 11,300 added about 79 more across two panels (about +44 to +113). Continuing to update 26,000 gave no further gain (−22.04, interval −69.09 to +26.60), so more mixed-league updates are not a priority. Adding ukeire-aware training opponents and studying East–South placement remain optional experiments. [Results](EXPERIMENTS.md#seed-43-after-10300-ppo-updates) · [Team commands](DOWNTIME_TRAINING.md)
 
 ## What is already settled for this round
 
