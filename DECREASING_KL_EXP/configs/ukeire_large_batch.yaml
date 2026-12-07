@@ -1,0 +1,24 @@
+# Large-batch arm of the matched batch-size comparison (docs/RESEARCH_ROADMAP.md).
+# Identical to the seed-43 update-460 control except rollout_length is 4x larger.
+# Experience and optimizer steps are matched: 115 x 2048 = 460 x 512 learner decisions,
+# and epochs x decisions / minibatch gives the same number of Adam steps.
+# Snapshot cadence and pool size are rescaled so the opponent pool spans the same experience.
+candidate_head: true
+ukeire: true
+seed: 43
+width: 64
+num_envs: 4
+rollout_length: 2048
+minibatch: 128
+epochs: 3
+learning_rate: 0.0001
+kl_coef: 0.05
+entropy_coef: 0.003
+updates: 115
+snapshot_every: 1
+pool_size: 15
+eval_every: 5
+eval_deals: 32
+curriculum:
+  - start: 1
+    weights: {hard: 0.5, recent: 0.25, older: 0.25}

@@ -1,0 +1,23 @@
+__pycache__/
+
+# Demonstration datasets (about 260 MB; regenerate with README step 3)
+data/*
+!data/.gitkeep
+
+# Checkpoints: keep the starting clones and frozen seed-6527 milestones only
+models/*
+!models/.gitkeep
+!models/distillA.epoch12.npz
+!models/ukeire-teacher-bc-from-u460.npz
+!models/distill-ppo-seed6527-update*.npz
+!models/distill-ppo-seed6527/
+models/distill-ppo-seed6527/*
+!models/distill-ppo-seed6527/training.csv
+!models/distill-ppo-seed6527/evaluation.csv
+!models/distill-ppo-seed6527/config.json
+
+# Results: keep summaries and paired differences, not per-hand records or caches
+results/**/games.csv
+results/**/blocks/
+results/**/*.log
+results/*.log

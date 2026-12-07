@@ -1,0 +1,3 @@
+arm,checkpoint,play,env_id,round_mode,objective,score_scale,deals,games,hands,net_points,final_points,reward,win_rate,deal_in_rate,placement,place_1_rate,place_2_rate,place_3_rate,place_4_rate,net_points_deal_sd,net_points_ci_low,net_points_ci_high
+control,models\ukeire-teacher-bc-from-u460.npz,sampled,no_red_4p,single,score,10000.0,64,256,256,274.21875,25274.21875,0.027421875000000005,0.26171875,0.109375,,,,,,2321.047454215924,-269.951171875,821.2011718749994
+control_greedy,models\ukeire-teacher-bc-from-u460.npz,greedy,no_red_4p,single,score,10000.0,64,256,256,18.75,25018.75,0.0018749999999999947,0.27734375,0.15625,,,,,,2048.8237043309928,-472.67578125,502.4414062499995

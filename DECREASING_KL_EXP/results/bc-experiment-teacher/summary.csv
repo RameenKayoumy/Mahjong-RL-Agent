@@ -1,0 +1,3 @@
+candidate,opponent,env_id,round_mode,objective,score_scale,deals,games,hands,net_points,final_points,reward,win_rate,deal_in_rate,placement,place_1_rate,place_2_rate,place_3_rate,place_4_rate,ukeire_overrides_per_hand,opponent_ukeire_overrides_per_hand,net_points_deal_sd,net_points_ci_low,net_points_ci_high
+hard_ukeire,hard,no_red_4p,single,score,10000.0,1024,4096,4096,271.044921875,25271.044921875,0.0271044921875,0.261962890625,0.1298828125,,,,,,2.744873046875,0.0,1719.0835557601156,171.0693359375,373.98803710937494
+hard,hard,no_red_4p,single,score,10000.0,1024,4096,4096,-56.884765625,24943.115234375,-0.005688476562500001,0.200927734375,0.142578125,,,,,,,,150.34649586703162,-66.162109375,-48.095703125

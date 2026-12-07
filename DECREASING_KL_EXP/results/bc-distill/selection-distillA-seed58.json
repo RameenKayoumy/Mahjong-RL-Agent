@@ -1,0 +1,15 @@
+{
+  "name": "distillA-seed58",
+  "panel": 37200000,
+  "deals": 256,
+  "scores": {
+    "e02": 221.875,
+    "e04": 323.6328125,
+    "e06": 364.74609375,
+    "e08": 335.83984375,
+    "e10": 361.81640625,
+    "e12": 464.74609375
+  },
+  "chosen": "e12",
+  "checkpoint": "models/distillA-seed58.epoch12.npz"
+}

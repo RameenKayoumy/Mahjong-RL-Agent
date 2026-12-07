@@ -1,0 +1,3 @@
+candidate,reference,opponent,deals,paired_net_points,ci_low,ci_high
+models/distill-ppo-seed6527-update0460.npz,models/distillA.epoch12.npz,hard,4096,1.1962890625,-48.272552490234375,50.052642822265604
+models/distill-ppo-seed6527-update0460.npz,models/ukeire-teacher-ppo-seed43-update0460.npz,hard,4096,96.319580078125,38.358001708984375,150.41290283203122

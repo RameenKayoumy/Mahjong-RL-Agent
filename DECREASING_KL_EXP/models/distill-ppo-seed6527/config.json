@@ -1,0 +1,51 @@
+{
+  "seed": 6527,
+  "game": {
+    "env_id": "no_red_4p",
+    "round_mode": "single"
+  },
+  "width": 64,
+  "updates": 11300,
+  "num_envs": 4,
+  "rollout_length": 512,
+  "minibatch": 128,
+  "epochs": 3,
+  "learning_rate": 0.0001,
+  "gamma": 1.0,
+  "gae_lambda": 0.95,
+  "clip": 0.2,
+  "value_coef": 0.5,
+  "entropy_coef": 0.003,
+  "kl_coef": 0.05,
+  "max_grad_norm": 0.5,
+  "reward": "score",
+  "score_scale": 10000.0,
+  "snapshot_every": 5,
+  "pool_size": 12,
+  "checkpoint_every": 1,
+  "eval_every": 10,
+  "eval_deals": 32,
+  "eval_seed": 1000000,
+  "eval_opponents": [
+    "hard"
+  ],
+  "curriculum": [
+    {
+      "start": 1,
+      "weights": {
+        "hard": 0.5,
+        "recent": 0.25,
+        "older": 0.25
+      }
+    }
+  ],
+  "candidate_head": true,
+  "kl_decay": {
+    "start": 20,
+    "end": 200,
+    "final": 0.005
+  },
+  "ukeire": true,
+  "public_critic": false,
+  "bc_schedule": "constant"
+}

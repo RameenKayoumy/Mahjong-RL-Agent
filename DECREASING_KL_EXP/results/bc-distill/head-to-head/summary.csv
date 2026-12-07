@@ -1,0 +1,3 @@
+arm,checkpoint,play,env_id,round_mode,objective,score_scale,deals,games,hands,net_points,final_points,reward,win_rate,deal_in_rate,placement,place_1_rate,place_2_rate,place_3_rate,place_4_rate,net_points_deal_sd,net_points_ci_low,net_points_ci_high
+A,models\distillA.epoch12.npz,sampled,no_red_4p,single,score,10000.0,512,2048,2048,499.31640625,25499.31640625,0.049931640624999996,0.28466796875,0.111328125,,,,,,1764.970083258864,347.74169921875,644.1760253906248
+B,models\distillB.epoch08.npz,sampled,no_red_4p,single,score,10000.0,512,2048,2048,432.51953125,25432.51953125,0.043251953125,0.27099609375,0.1123046875,,,,,,1755.5495177313642,284.60693359375,579.4384765624998

@@ -1,0 +1,4 @@
+candidate,opponent,env_id,round_mode,objective,score_scale,deals,games,hands,net_points,final_points,reward,win_rate,deal_in_rate,placement,place_1_rate,place_2_rate,place_3_rate,place_4_rate,net_points_deal_sd,net_points_ci_low,net_points_ci_high
+models/distill-ppo-seed6527-update1909.npz,hard,no_red_4p,single,score,10000.0,1024,4096,4096,491.2109375,25491.2109375,0.04912109375,0.2841796875,0.112060546875,,,,,,1888.3565391114532,377.4578857421875,609.2120361328123
+models/distillA.epoch12.npz,hard,no_red_4p,single,score,10000.0,1024,4096,4096,335.888671875,25335.888671875,0.033588867187499996,0.26416015625,0.119140625,,,,,,1770.043667776138,224.3597412109375,444.2425537109375
+models/distill-ppo-seed6527-update1205.npz,hard,no_red_4p,single,score,10000.0,1024,4096,4096,479.736328125,25479.736328125,0.0479736328125,0.28076171875,0.1083984375,,,,,,1855.2390162030408,365.762939453125,599.07958984375

@@ -1,0 +1,2 @@
+candidate,opponent,env_id,round_mode,objective,score_scale,deals,games,hands,net_points,final_points,reward,win_rate,deal_in_rate,placement,place_1_rate,place_2_rate,place_3_rate,place_4_rate,net_points_deal_sd,net_points_ci_low,net_points_ci_high
+hard,hard,no_red_4p,single,score,10000.0,4096,16384,16384,-57.4951171875,24942.5048828125,-0.005749511718750002,0.19873046875,0.1397705078125,,,,,,148.52543423924726,-62.31689453125,-52.73284912109376
