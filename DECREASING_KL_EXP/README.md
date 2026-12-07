@@ -2,11 +2,11 @@
 
 A self-contained line of experiments, kept apart from the team's code so the original scripts, configs and results in the repository root are unchanged. Results and their intervals are in [EXPERIMENTS.md](EXPERIMENTS.md).
 
-**Short version.** Distilling the team's PPO update 10,300 into a fresh clone, then running PPO from that clone with a decaying clone penalty (seed 6527), reached +209.9 points per hand over the team's seed-43 update 10,300 by update 2,506 (95% interval +60.6 to +354.2, 512 fresh openings).
+**Short version.** Distilling the team's PPO update 10,300 into a fresh clone, then running PPO from that clone with a decaying clone penalty (seed 6527), reached +229.6 points per hand over the team's seed-43 update 10,300 by update 2,827 (95% interval +46.9 to +408.1, 512 fresh openings).
 
 ## Current checkpoint · December 7, 2026
 
-**`models/distill-ppo-seed6527-update2827.npz`** (SHA-256 `2b8b369c19e3fa8e8ae22296bfcb42852b0dfe34f01ddd251f70ca74cb188eb7`). Seed 6527 at PPO update 2,827, 97,588 training hands. It is a full training checkpoint: policy, optimizer state, training RNG, the 12-snapshot opponent pool and the frozen distilled clone used for the KL penalty. The closest measured checkpoint, update 2,506, scored +209.9 points per hand over the team's seed-43 update 10,300 on 512 fresh openings (+60.6 to +354.2). Update 2,827 itself has not been evaluated on fresh openings yet.
+**`models/distill-ppo-seed6527-update2827.npz`** (SHA-256 `2b8b369c19e3fa8e8ae22296bfcb42852b0dfe34f01ddd251f70ca74cb188eb7`). Seed 6527 at PPO update 2,827, 97,588 training hands. It is a full training checkpoint: policy, optimizer state, training RNG, the 12-snapshot opponent pool and the frozen distilled clone used for the KL penalty. On 512 fresh openings (62,827,000–62,827,511, 2,048 hands per policy, three hard bots) it scored **+518.6 points per hand**: +229.6 over the team's seed-43 update 10,300 (95% interval +46.9 to +408.1), +152.0 over seed-43 update 11,300 (−17.8 to +312.5) and +244.5 over this run's update 460 (+65.3 to +423.4). [Results](results/u2827-eval/paired.csv)
 
 Keep this file frozen and train from a working copy. Run everything from inside `DECREASING_KL_EXP`.
 
@@ -32,8 +32,10 @@ The launcher resumes from `models/distill-ppo-seed6527/latest.npz`, saves after 
 ```powershell
 & $py -u -m scripts.evaluate_agents models/distill-ppo-seed6527-update2827.npz `
     --compare models/distill-ppo-seed6527-update0460.npz ../models/ukeire-teacher-ppo-seed43-update10300.npz ../models/ukeire-teacher-ppo-seed43-update11300.npz hard `
-    --against hard --deals 512 --seed <unused opening seed> --workers 4 --output results/u2827-eval
+    --against hard --deals 512 --seed <unused opening seed> --workers 4 --output results/<new folder>
 ```
+
+The December 7 evaluation above used `--seed 62827000 --output results/u2827-eval`; choose a different seed and folder when you repeat it.
 
 Each opening is played from all four seats against three hard bots (512 openings = 2,048 hands per policy, about 30–60 minutes on a laptop CPU). `results/u2827-eval/paired.csv` gives the paired difference to each reference with a 95% interval. Pick an opening range no earlier test used (see **Choosing opening seeds** below) and record it.
 

@@ -1,0 +1,3 @@
+candidate,reference,opponent,deals,paired_net_points,ci_low,ci_high
+models\distill-ppo-seed6527-update3308.npz,models/distill-ppo-seed6527-update2827.npz,hard,512,68.26171875,-89.522705078125,220.60791015625
+models\distill-ppo-seed6527-update3308.npz,models/distillA.epoch12.npz,hard,512,6.25,-153.863525390625,167.29736328124994

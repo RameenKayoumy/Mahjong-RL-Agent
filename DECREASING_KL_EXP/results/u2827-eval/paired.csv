@@ -1,0 +1,5 @@
+candidate,reference,opponent,deals,paired_net_points,ci_low,ci_high
+models/distill-ppo-seed6527-update2827.npz,models/distill-ppo-seed6527-update0460.npz,hard,512,244.53125,65.25390625,423.3923339843747
+models/distill-ppo-seed6527-update2827.npz,../models/ukeire-teacher-ppo-seed43-update10300.npz,hard,512,229.638671875,46.87255859375,408.1079101562497
+models/distill-ppo-seed6527-update2827.npz,../models/ukeire-teacher-ppo-seed43-update11300.npz,hard,512,152.001953125,-17.844238281249996,312.46093749999994
+models/distill-ppo-seed6527-update2827.npz,hard,hard,512,588.37890625,417.132568359375,757.425537109375
