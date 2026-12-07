@@ -4,6 +4,39 @@ A self-contained line of experiments, kept apart from the team's code so the ori
 
 **Short version.** Distilling the team's PPO update 10,300 into a fresh clone, then running PPO from that clone with a decaying clone penalty (seed 6527), reached +209.9 points per hand over the team's seed-43 update 10,300 by update 2,506 (95% interval +60.6 to +354.2, 512 fresh openings).
 
+## Current checkpoint · December 7, 2026
+
+**`models/distill-ppo-seed6527-update2827.npz`** (SHA-256 `2b8b369c19e3fa8e8ae22296bfcb42852b0dfe34f01ddd251f70ca74cb188eb7`). Seed 6527 at PPO update 2,827, 97,588 training hands. It is a full training checkpoint: policy, optimizer state, training RNG, the 12-snapshot opponent pool and the frozen distilled clone used for the KL penalty. The closest measured checkpoint, update 2,506, scored +209.9 points per hand over the team's seed-43 update 10,300 on 512 fresh openings (+60.6 to +354.2). Update 2,827 itself has not been evaluated on fresh openings yet.
+
+Keep this file frozen and train from a working copy. Run everything from inside `DECREASING_KL_EXP`.
+
+**Train on your machine (continue the run):**
+
+```powershell
+cd DECREASING_KL_EXP
+$env:JAX_PLATFORMS = 'cpu'
+$env:JAX_COMPILATION_CACHE_DIR = Join-Path $PWD '../models/.jax-test-cache'
+$py = '..\.venv\Scripts\python.exe'
+if ((Get-FileHash -Algorithm SHA256 models/distill-ppo-seed6527-update2827.npz).Hash.ToLower() -ne '2b8b369c19e3fa8e8ae22296bfcb42852b0dfe34f01ddd251f70ca74cb188eb7') { throw 'Unexpected checkpoint file' }
+New-Item -ItemType Directory -Force models/distill-ppo-seed6527 | Out-Null
+if (-not (Test-Path models/distill-ppo-seed6527/latest.npz)) {
+    Copy-Item models/distill-ppo-seed6527-update2827.npz models/distill-ppo-seed6527/latest.npz
+}
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\run_distill_ppo_seed6527.ps1
+```
+
+The launcher resumes from `models/distill-ppo-seed6527/latest.npz`, saves after every update, and at update 11,300 freezes the endpoint and runs the planned 4,096-opening evaluation. Rerun the last line after any interruption. Like the team's downtime run, **take turns**: two people resuming the same file independently produce two different runs that cannot be merged. Hand off by sending the working `latest.npz`, its update (`& $py -m scripts.inspect_checkpoint models/distill-ppo-seed6527/latest.npz`) and its SHA-256.
+
+**Evaluate it (no training needed):**
+
+```powershell
+& $py -u -m scripts.evaluate_agents models/distill-ppo-seed6527-update2827.npz `
+    --compare models/distill-ppo-seed6527-update0460.npz ../models/ukeire-teacher-ppo-seed43-update10300.npz ../models/ukeire-teacher-ppo-seed43-update11300.npz hard `
+    --against hard --deals 512 --seed <unused opening seed> --workers 4 --output results/u2827-eval
+```
+
+Each opening is played from all four seats against three hard bots (512 openings = 2,048 hands per policy, about 30–60 minutes on a laptop CPU). `results/u2827-eval/paired.csv` gives the paired difference to each reference with a 95% interval. Pick an opening range no earlier test used (see **Choosing opening seeds** below) and record it.
+
 ## How this folder relates to the main repository
 
 - It has its **own copy of the `mahjong_rl` package**, so these experiments never change the team's code. Run every command below **from inside `DECREASING_KL_EXP`**; `python -m scripts.…` then loads this folder's code, not the root package.
