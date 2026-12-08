@@ -17,7 +17,9 @@ With only its newest snapshot in all three opposing seats, seed 43 gained **120.
 
 Continuing seed 43 from update 460 to 10,300 gained **63.87 net points per hand** against the original hard bots (paired 95% interval **+12.47 to +115.58**). The later checkpoint averaged **+368.28** points per hand and outscored a hard bot substituted into its seat by **424.68** points per hand. This measures the payoff from further PPO training for one seed with the same behavior clone. [Continuation results](#seed-43-after-10300-ppo-updates)
 
-A further 1,000 updates, to update 11,300, gained **+33.10 points per hand** over update 10,300 on 4,096 new openings (paired 95% interval **−16.55 to +81.47**). On the separate seed-33,000,000 panel used for the training-opponent comparison, update 11,300 scored **+123.08** above the mixed update-10,300 policy (**+72.71 to +169.70**). Combining the two panels gives roughly **+79** (about **+44 to +113**), so the extension most likely did help. Continuing to update 26,000 then changed score by **−22.04** relative to update 11,300 (**−69.09 to +26.60**). Seed 43 improved through about update 11,300 and then levelled off. Update 11,300 is the strongest mixed-league checkpoint. [Extension results](#seed-43-after-11300-ppo-updates) · [26,000-update results](#seed-43-after-26000-ppo-updates)
+A further 1,000 updates, to update 11,300, gained **+33.10 points per hand** over update 10,300 on 4,096 new openings (paired 95% interval **−16.55 to +81.47**). On the separate seed-33,000,000 panel used for the training-opponent comparison, update 11,300 scored **+123.08** above the mixed update-10,300 policy (**+72.71 to +169.70**). Combining the two panels gives roughly **+79** (about **+44 to +113**), so the extension most likely did help. Continuing to update 26,000 then changed score by **−22.04** relative to update 11,300 (**−69.09 to +26.60**), and update 35,000 changed it by **+48.18** relative to update 26,000 (**−3.03 to +98.08**). Neither interval excludes zero. Seed 43 improved through about update 11,300 and then levelled off through update 35,000. Update 11,300 is the reference mixed-league checkpoint. [Extension results](#seed-43-after-11300-ppo-updates) · [26,000-update results](#seed-43-after-26000-ppo-updates) · [35,000-update results](#seed-43-after-35000-ppo-updates)
+
+A separate line of work in [`DECREASING_KL_EXP/`](../DECREASING_KL_EXP/EXPERIMENTS.md) distilled update 10,300 into a fresh clone and ran PPO from it with a clone penalty decaying from 0.05 to 0.005. The distilled clone scored **+145.4** over the team clone (+51.5 to +248.2). Its PPO update 2,827 scored **+229.6** over seed-43 update 10,300 (+46.9 to +408.1) and **+152.0** over update 11,300 (−17.8 to +312.5) on 512 fresh openings. The comparison with update 11,300 is not yet resolved; a 4,096-opening milestone is planned. In the same folder, a clone fitted to 4× as many scripted-teacher games scored −109.1 against the team clone (−209.2 to −6.4).
 
 For slides, use the [team presentation brief](PRESENTATION_BRIEF.md) and its repository-backed figure. The sections below preserve the questions and decisions at the time of each experiment. Detailed paths under `results/` refer to locally generated run outputs.
 
@@ -627,6 +629,31 @@ python -u -m scripts.evaluate_agents models/ukeire-teacher-ppo-seed43-update2600
 ```
 
 The original run evaluated the training folder's `latest.npz` at update 26,000, which is byte-identical to the archived checkpoint. The results are written to `results/seed43-u26000-hard/paired.csv`, `summary.csv` and `games.csv`.
+
+## Seed 43 after 35,000 PPO updates
+
+The team resumed seed 43 from update 26,000 and trained to update 35,000 with the same clone, reward, opponent mixture and PPO settings. The extension added 314,280 completed training hands and 4,893,238 learner decisions on a laptop CPU. The checkpoint is `models/ukeire-teacher-ppo-seed43-update35000.npz` (SHA-256 `6d590a770cd79ce458f7c74753a9c96babe3a7b23fb1df0a5bcedaeb4629c87e`).
+
+On the development panel, the 900 scheduled checks after update 26,000 averaged +514 net points per hand. These checks reuse 32 openings, so they describe the training monitor only. Policy entropy fell from about 0.222 to 0.209 nats, and the KL divergence to the clone stayed near 0.08 nats.
+
+The test compares update 35,000 with update 26,000 against three original hard bots on 4,096 new openings (opening seeds 34,000,000–34,004,095), with each policy in all four seats. These openings differ from the 26,000-update panel, so absolute scores in the two sections are not directly comparable.
+
+**Completed December 7.** Both policies covered all 4,096 openings in four seats, yielding 16,384 seat outcomes per policy.
+
+| Focal policy against three original hard bots | Net points per hand (95% interval) | Hand win rate | Deal-in rate |
+|---|---:|---:|---:|
+| PPO update 26,000 | +420.53 (+364.51 to +475.48) | 27.97% | 12.87% |
+| PPO update 35,000 | **+468.71** (+409.46 to +525.28) | **28.44%** | **12.66%** |
+
+Update 35,000 gained **+48.18 points per hand over update 26,000** (paired 95% interval **−3.03 to +98.08**). The interval includes zero, so the extra 9,000 updates did not produce a resolved improvement. Chaining the two long extensions (−22.04 from 11,300 to 26,000, then +48.18) leaves update 35,000 roughly level with update 11,300. Seed 43 has levelled off since about update 11,300. A direct 35,000-versus-11,300 comparison on new openings has not been run.
+
+To reproduce the comparison, run from the repository root in the project environment:
+
+```
+python -u -m scripts.evaluate_agents models/ukeire-teacher-ppo-seed43-update35000.npz --compare models/ukeire-teacher-ppo-seed43-update26000.npz --against hard --deals 4096 --seed 34000000 --workers 4 --output results/seed43-u35000-hard
+```
+
+The results are written to `results/seed43-u35000-hard/paired.csv`, `summary.csv` and `games.csv`. The archived checkpoint is byte-identical to the training folder's `latest.npz` at update 35,000.
 
 ## Suggested paper layout
 
