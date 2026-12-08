@@ -11,19 +11,19 @@
 \maketitle
 
 \begin{abstract}
-Four-player Riichi Mahjong is partially observable: each player sees only their own hand and the public table. It also involves three simultaneous opponents and rewards that arrive only when a hand ends, with a discard's effect often unseen until many turns later. We train an agent for single-hand, no-red Riichi Mahjong in the MahJax simulator, with the goal of beating its bundled rule-based ``hard'' bot on mean net points. PPO from scratch failed, losing over 1,200 points per hand. We therefore start PPO from a behavior clone. A masked actor-critic with a shared discard scorer first imitates a scripted teacher that breaks discard ties using ukeire, the number of unseen tiles that would improve the hand. The teacher gained over 200 points per hand on the hard bot, and its clone gained a similar amount on a clone of the hard bot. PPO then added a smaller gain of about 37 points per hand over the clone, consistent across five training seeds but with an interval that crosses zero. One long run kept improving until about update 11,300 and then leveled off through 26,000 updates; its best checkpoint averages between $+420$ and $+470$ net points per hand against three hard bots on two fresh deal panels. Training only against the learner's own snapshots, only against hard bots, or against a mix of both gave statistically indistinguishable results. Most of the agent's strength came from behavior cloning; reinforcement learning refined it.
+Four-player Riichi Mahjong is partially observable: each player sees only their own hand and the public table. It also involves three simultaneous opponents and rewards that arrive only when a hand ends, with a discard's effect often unseen until many turns later. We train an agent for single-hand, no-red Riichi Mahjong in the MahJax simulator, with the goal of beating its bundled rule-based heuristic bot on mean net points. PPO from scratch failed, losing over 1,200 points per hand. We therefore start PPO from a behavior clone. A masked actor-critic with a shared discard scorer first imitates a scripted teacher that breaks discard ties using ukeire, the number of unseen tiles that would improve the hand. The teacher gained over 200 points per hand on the heuristic bot, and its clone gained a similar amount on a clone of the heuristic bot. PPO then added a smaller gain of about 37 points per hand over the clone, consistent across five training seeds but with an interval that crosses zero. One long run kept improving until about update 11,300 and then leveled off through 26,000 updates; its best checkpoint averages between $+420$ and $+470$ net points per hand against three heuristic bots on two fresh deal panels. Training only against the learner's own snapshots, only against heuristic bots, or against a mix of both gave statistically indistinguishable results. Most of the agent's strength came from behavior cloning; reinforcement learning refined it.
 \end{abstract}
 
 \section{Introduction}
 
-Games have long served as benchmarks for reinforcement learning (RL). Mahjong is harder than many of them in three ways. Each player sees only their own hand and the public discards, so the game has imperfect information. Four players compete at once, so there is no two-player equilibrium to aim for. Finally, almost every decision earns nothing immediately. A discard affects the score only when the hand ends many turns later, in a win, a payment to another player, or a draw.
+Games have long served as benchmarks for reinforcement learning (RL). Mahjong is heuristicer than many of them in three ways. Each player sees only their own hand and the public discards, so the game has imperfect information. Four players compete at once, so there is no two-player equilibrium to aim for. Finally, almost every decision earns nothing immediately. A discard affects the score only when the hand ends many turns later, in a win, a payment to another player, or a draw.
 
 Suphx~\cite{suphx} reached expert human level in Riichi Mahjong, but it used large-scale supervised learning on human games and substantial compute. Our setting is much smaller. We use the open MahJax simulator~\cite{mahjax}, train on a laptop CPU, and ask a focused question: \emph{can RL improve a four-player Riichi Mahjong agent after it has learned to imitate a strong scripted player?}
 
-Our objective is to beat MahJax's bundled rule-based player, which we call the hard bot, on mean net points per single hand. We make three contributions:
+Our objective is to beat MahJax's bundled rule-based player, which we call the heuristic bot, on mean net points per single hand. We make three contributions:
 \begin{enumerate}
 \item A masked actor-critic over all 87 legal actions, with a shared scorer that evaluates each candidate discard in the context of the hand, and an explicit ukeire input.
-\item A scripted teacher that improves the hard bot's discards using ukeire, and a four-clone experiment showing that the student benefits from ukeire only when the teacher's demonstrations also use it.
+\item A scripted teacher that improves the heuristic bot's discards using ukeire, and a four-clone experiment showing that the student benefits from ukeire only when the teacher's demonstrations also use it.
 \item Paired evaluations of PPO on top of the clone: across five training seeds, over a long run of 26,000 updates, and with three different pools of training opponents.
 \end{enumerate}
 
@@ -59,13 +59,13 @@ The network is a small actor-critic. Two shared 64-unit tanh layers feed an 87-w
 
 \subsection{Teacher and behavior cloning}
 
-The hard bot is MahJax's bundled rule-based player. Our teacher, \texttt{hard\_ukeire}, starts from the hard bot's decision. Before tenpai, when nobody has declared riichi, it replaces the hard bot's discard with another discard of equal shanten only if that discard has strictly higher ukeire. All other decisions are unchanged.
+The heuristic bot is MahJax's bundled rule-based player. Our teacher, \texttt{heuristic\_ukeire}, starts from the heuristic bot's decision. Before tenpai, when nobody has declared riichi, it replaces the heuristic bot's discard with another discard of equal shanten only if that discard has strictly higher ukeire. All other decisions are unchanged.
 
 We collected 1,700 hands of teacher play, using 1,530 for training and 170 for validation. Behavior cloning minimizes masked cross-entropy between the network's policy and the teacher's legal action.
 
 \subsection{PPO training}
 
-PPO starts from the clone. In each game, one rotating seat is the learner. Each of the other three seats independently draws an opponent: the hard bot with probability 0.5, the most recent frozen snapshot of the learner with probability 0.25, or an older snapshot with probability 0.25. A snapshot enters a pool of 12 every 5 updates. Only the learner's decisions produce gradients.
+PPO starts from the clone. In each game, one rotating seat is the learner. Each of the other three seats independently draws an opponent: the heuristic bot with probability 0.5, the most recent frozen snapshot of the learner with probability 0.25, or an older snapshot with probability 0.25. A snapshot enters a pool of 12 every 5 updates. Only the learner's decisions produce gradients.
 
 The terminal reward is placed on the learner's last decision. Advantages use GAE with $\gamma = 1$ and $\lambda = 0.95$, discounting once per learner decision rather than per table action. The loss combines the clipped PPO surrogate, a value loss, an entropy bonus, and a KL penalty that keeps the policy near the frozen clone:
 \begin{equation}
@@ -93,7 +93,7 @@ $\gamma$, $\lambda$ & 1.0, 0.95 & Gradient norm clip & 0.5 \\
 \section{Evaluation}
 \label{sec:eval}
 
-\paragraph{Metric.} The primary metric is the focal policy's mean net points per single hand against three opponents, which are original hard bots unless stated otherwise. We also report the hand win rate and the deal-in rate.
+\paragraph{Metric.} The primary metric is the focal policy's mean net points per single hand against three opponents, which are original heuristic bots unless stated otherwise. We also report the hand win rate and the deal-in rate.
 
 \paragraph{Paired design.} Mahjong outcomes depend heavily on the deal, so we compare policies on identical deals. For each opening deal, the candidate plays all four seats in turn against the same three opponents, and so does the reference. We average the four seat outcomes per deal and take the difference between candidate and reference. Each main comparison uses 4,096 fresh opening deals (16,384 games per policy) that were not used during training. Earlier clone and teacher comparisons used 1,024 deals.
 
@@ -103,13 +103,13 @@ $\gamma$, $\lambda$ & 1.0, 0.95 & Gradient norm clip & 0.5 \\
 
 \section{Results}
 
-All results use the paired protocol of Section~\ref{sec:eval}, against three original hard bots unless stated otherwise. As a reference point, the original MahJax hard bot averages $-56.4$ points per hand when it is placed at a table of three hard bots.
+All results use the paired protocol of Section~\ref{sec:eval}, against three original heuristic bots unless stated otherwise. As a reference point, the original MahJax heuristic bot averages $-56.4$ points per hand when it is placed at a table of three heuristic bots.
 
 \subsection{Imitation from a stronger teacher produced the largest gains}
 
-Pure PPO from scratch failed. On 256 shared deals, a flat agent trained for 9,500 PPO updates averaged $-1{,}225$ points per hand and won 3.0\% of hands. A structured behavior clone (BC) of the hard bot averaged $-88$ and won 18.8\%. The architecture and the amount of demonstration data both differed between these two agents, so the comparison does not isolate either change.
+Pure PPO from scratch failed. On 256 shared deals, a flat agent trained for 9,500 PPO updates averaged $-1{,}225$ points per hand and won 3.0\% of hands. A structured behavior clone (BC) of the heuristic bot averaged $-88$ and won 18.8\%. The architecture and the amount of demonstration data both differed between these two agents, so the comparison does not isolate either change.
 
-The largest single improvement came from the teacher. Before tenpai, with no riichi declared, our \texttt{hard\_ukeire} teacher breaks shanten ties in favor of the discard that leaves the most unseen improving tiles (ukeire). It gained $+218.7$ points per hand over the original hard bot (95\% interval $+109.8$ to $+327.5$, 1,024 deals). A clone of this teacher with an explicit ukeire input gained $+215.5$ over the original hard-bot clone ($+84.7$ to $+341.9$).
+The largest single improvement came from the teacher. Before tenpai, with no riichi declared, our \texttt{heuristic\_ukeire} teacher breaks shanten ties in favor of the discard that leaves the most unseen improving tiles (ukeire). It gained $+218.7$ points per hand over the original heuristic bot (95\% interval $+109.8$ to $+327.5$, 1,024 deals). A clone of this teacher with an explicit ukeire input gained $+215.5$ over the original heuristic-bot clone ($+84.7$ to $+341.9$).
 
 Table~\ref{tab:clones} separates the teacher from the input feature. The ukeire input helped only when the demonstrations also used it. With the stronger teacher, adding the feature improved score by $+237.5$ points per hand ($+111.2$ to $+366.3$). With the original teacher it produced little change.
 
@@ -119,11 +119,11 @@ Table~\ref{tab:clones} separates the teacher from the input feature. The ukeire 
 \toprule
 Demonstration teacher & Without ukeire input & With ukeire input \\
 \midrule
-Original hard bot & $-87.2$ & $-96.7$ \\
+Original heuristic bot & $-87.2$ & $-96.7$ \\
 Ukeire teacher & $-129.0$ & $\mathbf{+108.5}$ \\
 \bottomrule
 \end{tabular}
-\caption{Absolute net points per hand for four behavior clones against three original hard bots, on the same 1,024 openings from all four seats.}
+\caption{Absolute net points per hand for four behavior clones against three original heuristic bots, on the same 1,024 openings from all four seats.}
 \label{tab:clones}
 \end{table}
 
@@ -134,13 +134,13 @@ Starting from the ukeire-teacher clone, PPO training ran for 460 updates with a 
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=\linewidth]{paired-score-effects.png}
-\caption{Paired score differences against three hard bots, with 95\% intervals. The teacher and its clone each gained over 200 points per hand. PPO gained about 37 over its starting clone. Full-hand returns and an enriched critic did not improve on the PPO baseline.}
+\caption{Paired score differences against three heuristic bots, with 95\% intervals. The teacher and its clone each gained over 200 points per hand. PPO gained about 37 over its starting clone. Full-hand returns and an enriched critic did not improve on the PPO baseline.}
 \label{fig:effects}
 \end{figure}
 
 \subsection{Longer training improved one run, then leveled off}
 
-We continued seed 43 well beyond the 460-update budget (Figure~\ref{fig:curve}). By update 10,300 it averaged $+368.28$ points per hand against three hard bots and gained $+63.87$ over its own update-460 policy ($+12.47$ to $+115.58$, 4,096 deals). It also outscored a hard bot placed in the same seat by $+424.68$ ($+367.21$ to $+481.42$). This gain came from continued PPO alone, because both checkpoints share the same clone and the same first 460 updates.
+We continued seed 43 well beyond the 460-update budget (Figure~\ref{fig:curve}). By update 10,300 it averaged $+368.28$ points per hand against three heuristic bots and gained $+63.87$ over its own update-460 policy ($+12.47$ to $+115.58$, 4,096 deals). It also outscored a heuristic bot placed in the same seat by $+424.68$ ($+367.21$ to $+481.42$). This gain came from continued PPO alone, because both checkpoints share the same clone and the same first 460 updates.
 
 A further 1,000 updates, to update 11,300, gained $+33.10$ points per hand over update 10,300 on a separate set of 4,096 deals ($-16.55$ to $+81.47$). On that panel the two policies scored $+421.53$ and $+388.43$. On the 4,096 deals used for the opponent comparison in Section~\ref{sec:opponents}, update 11,300 scored $+472.86$ and the update-10,300 policy $+349.77$, a paired gain of $+123.08$ ($+72.71$ to $+169.70$). Averaging the two panels, weighted by their precision, gives about $+79$ ($+44$ to $+113$), so the extension most likely helped.
 
@@ -156,7 +156,7 @@ We then continued the same run to update 26,000, another 14,700 updates and abou
 \subsection{The choice of training opponents mattered little}
 \label{sec:opponents}
 
-Our default opponent mixture draws each opposing seat from the hard bot (50\%), a recent snapshot (25\%) or an older snapshot (25\%). We trained two more runs of seed 43 from the same clone, changing only the opponents. In the \emph{hard-only} run, all three opponents were original hard bots. In the \emph{self-play} run, all three were the newest frozen snapshot of the learner. All three runs stopped at update 10,300 and were evaluated, together with the starting clone, on the same 4,096 fresh deals.
+Our default opponent mixture draws each opposing seat from the heuristic bot (50\%), a recent snapshot (25\%) or an older snapshot (25\%). We trained two more runs of seed 43 from the same clone, changing only the opponents. In the \emph{heuristic-only} run, all three opponents were original heuristic bots. In the \emph{self-play} run, all three were the newest frozen snapshot of the learner. All three runs stopped at update 10,300 and were evaluated, together with the starting clone, on the same 4,096 fresh deals.
 
 \begin{table}[!htbp]
 \centering
@@ -166,15 +166,15 @@ Training opponents & Points per hand & Gain over clone & Win rate & Deal-in rate
 \midrule
 Self-play only & $+370.43$ & $+129.23$ & 26.2\% & 12.6\% \\
 Mixed league & $+349.77$ & $+108.58$ & 26.9\% & 13.0\% \\
-Hard bots only & $+349.69$ & $+108.49$ & 27.6\% & 13.0\% \\
+heuristic bots only & $+349.69$ & $+108.49$ & 27.6\% & 13.0\% \\
 Starting clone & $+241.20$ & --- & 25.1\% & 13.3\% \\
 \bottomrule
 \end{tabular}
-\caption{Seed-43 policies at update 10,300 trained against different opponents, evaluated against three original hard bots on the same 4,096 deals.}
+\caption{Seed-43 policies at update 10,300 trained against different opponents, evaluated against three original heuristic bots on the same 4,096 deals.}
 \label{tab:opponents}
 \end{table}
 
-Table~\ref{tab:opponents} shows the results. Every PPO run clearly beat the clone: the three gains ranged from $+108$ to $+129$ points per hand, and each interval lay above zero. The runs themselves were close. Self-play scored $+20.65$ above the mixed league ($-30.14$ to $+71.13$), and hard-only scored $-0.09$ relative to it ($-50.81$ to $+46.36$). An earlier comparison on different deals also put self-play ahead of the mixed league, by $+26.57$ ($-25.58$ to $+79.63$). PPO therefore kept improving even with no scripted opponents during training. Self-play had the highest score and hard-only the highest win rate, but every interval between methods includes zero, so the best opponent mixture remains open.
+Table~\ref{tab:opponents} shows the results. Every PPO run clearly beat the clone: the three gains ranged from $+108$ to $+129$ points per hand, and each interval lay above zero. The runs themselves were close. Self-play scored $+20.65$ above the mixed league ($-30.14$ to $+71.13$), and heuristic-only scored $-0.09$ relative to it ($-50.81$ to $+46.36$). An earlier comparison on different deals also put self-play ahead of the mixed league, by $+26.57$ ($-25.58$ to $+79.63$). PPO therefore kept improving even with no scripted opponents during training. Self-play had the highest score and heuristic-only the highest win rate, but every interval between methods includes zero, so the best opponent mixture remains open.
 
 \subsection{Changes that did not help}
 
@@ -188,7 +188,7 @@ Three further changes failed to improve on the PPO baseline:
 
 \subsection{Transfer to stronger opponents}
 
-Against three ukeire-aware hard bots, the same five PPO policies again each scored above their clone. Absolute scores were negative: PPO averaged $-14.58$ and the clone $-44.98$ points per hand. The paired gain was $+30.40$ ($-6.16$ to $+67.51$). The PPO improvement carried over in direction to a stronger table, but the agent does not yet beat that table.
+Against three ukeire-aware heuristic bots, the same five PPO policies again each scored above their clone. Absolute scores were negative: PPO averaged $-14.58$ and the clone $-44.98$ points per hand. The paired gain was $+30.40$ ($-6.16$ to $+67.51$). The PPO improvement carried over in direction to a stronger table, but the agent does not yet beat that table.
 
 \subsection{Summary}
 
@@ -198,8 +198,8 @@ Against three ukeire-aware hard bots, the same five PPO policies again each scor
 \toprule
 Candidate & Reference & Gain (pts/hand) & 95\% interval \\
 \midrule
-Ukeire teacher & Original hard bot & $+218.7$ & $[+109.8, +327.5]$ \\
-Ukeire-teacher clone & Original hard-bot clone & $+215.5$ & $[+84.7, +341.9]$ \\
+Ukeire teacher & Original heuristic bot & $+218.7$ & $[+109.8, +327.5]$ \\
+Ukeire-teacher clone & Original heuristic-bot clone & $+215.5$ & $[+84.7, +341.9]$ \\
 PPO, 5 seeds, update 460 & Starting clone & $+36.96$ & $[-1.09, +75.44]$ \\
 PPO seed 43, update 10,300 & Update 460 & $+63.87$ & $[+12.47, +115.58]$ \\
 PPO seed 43, update 11,300 & Update 10,300 & $+33.10$ & $[-16.55, +81.47]$ \\
@@ -207,15 +207,15 @@ PPO seed 43, update 11,300$^{*}$ & Update 10,300 & $+123.08$ & $[+72.71, +169.70
 PPO seed 43, update 26,000$^{*}$ & Update 11,300 & $-22.04$ & $[-69.09, +26.60]$ \\
 Mixed league, update 10,300$^{*}$ & Starting clone & $+108.58$ & $[+60.74, +158.12]$ \\
 Self-play only, update 10,300$^{*}$ & Mixed league, update 10,300 & $+20.65$ & $[-30.14, +71.13]$ \\
-Hard bots only, update 10,300$^{*}$ & Mixed league, update 10,300 & $-0.09$ & $[-50.81, +46.36]$ \\
+heuristic bots only, update 10,300$^{*}$ & Mixed league, update 10,300 & $-0.09$ & $[-50.81, +46.36]$ \\
 Decreasing KL, update 2827 & Update 11,300 & $+152.0$ & $[-17.8, 312.5]$\\
 \bottomrule
 \end{tabular}
-\caption{Main paired comparisons against three original hard bots. Rows marked $^{*}$ share one panel of 4,096 fresh deals; every other row uses its own panel.}
+\caption{Main paired comparisons against three original heuristic bots. Rows marked $^{*}$ share one panel of 4,096 fresh deals; every other row uses its own panel.}
 \label{tab:summary}
 \end{table}
 
-Most of the agent's strength came from imitation of a better teacher, whose ukeire tie-break the student could only use when given the same feature. PPO then added a smaller and consistent but statistically marginal gain at the 460-update budget. One long run kept improving to about update 11,300 and then leveled off through update 26,000. We found the best results training with decreasing KL from a clone of update 10,300, averaging between $+349.5$ and $+6821.$ net points per hand against three original MahJax hard bots on two fresh deal panels. Self-play, hard-only and mixed training opponents all improved clearly on the clone, with no clear winner among them.
+Most of the agent's strength came from imitation of a better teacher, whose ukeire tie-break the student could only use when given the same feature. PPO then added a smaller and consistent but statistically marginal gain at the 460-update budget. One long run kept improving to about update 11,300 and then leveled off through update 26,000. We found the best results training with decreasing KL from the ukeire-teacher clone, averaging between $+411.5$ and $+579.7$ net points per hand against three original MahJax heuristic bots on two fresh deal panels. Self-play, heuristic-only and mixed training opponents all improved clearly on the clone, with no clear winner among them.
 
 We did find noticeable improvements using decreasing KL versus training PPO with more updates. However, we found that it only pushed back the plateau and, even with the limited number of updates we did, we found decreasing gains.
 
@@ -227,17 +227,17 @@ We did find noticeable improvements using decreasing KL versus training PPO with
 \begin{itemize}
 \item \textbf{Few long runs.} The long-training and self-play results each come from one seed. They show what happened in one run, not how often it would happen.
 \item \textbf{Single hands.} We optimize net points in one hand. Full matches reward final placement, which can call for different play, especially near the end of a match.
-\item \textbf{Fixed rule-based opponents.} We measure strength against MahJax's hard bot and a ukeire-aware variant, not against humans or stronger learned agents. Against the ukeire-aware table the agent still averaged negative points.
+\item \textbf{Fixed rule-based opponents.} We measure strength against MahJax's heuristic bot and a ukeire-aware variant, not against humans or stronger learned agents. Against the ukeire-aware table the agent still averaged negative points.
 \item \textbf{Teacher bias.} The clone inherits the teacher's style. The KL penalty keeps PPO close to it, which may also limit how far RL can improve.
 \item \textbf{Small network and compute.} A two-layer, 64-unit network trained on a laptop CPU is far smaller than agents such as Suphx. All runs used the CPU; we did not obtain GPU or cluster time.
-\item \textbf{Time constraints.} We would have liked to train the agent against 50\% hard bots and 50\% recent snapshots to compare it with our other runs, but we were not able to do so with the resources we had within the allotted time.
+\item \textbf{Time constraints.} We would have liked to train the agent against 50\% heuristic bots and 50\% recent snapshots to compare it with our other runs, but we were not able to do so with the resources we had within the allotted time.
 \end{itemize}
 
 \paragraph{Future work.} Natural next steps are more long-run seeds, a larger or recurrent network, privileged-information guidance as in Suphx, more training scenarios, and training for full-match placement.
 
 \section{Conclusion}
 
-We trained a four-player Riichi Mahjong agent in MahJax by first cloning a scripted teacher and then fine-tuning with PPO. Imitating a teacher that breaks discard ties by ukeire produced the largest gain, over 200 points per hand. PPO then added about 37 points per hand on average across five seeds. With longer training, one run improved by about 64 points per hand by update 10,300 and by roughly 79 more by update 11,300, then leveled off through update 26,000. The choice of training opponents (self-play, hard bots or a mix) made no clear difference. Our best agent averages between $+420$ and $+470$ net points per hand against three of MahJax's hard bots. For sparse-reward, multi-player games like Mahjong, our results suggest investing first in what the agent imitates, and then using RL to refine it.
+We trained a four-player Riichi Mahjong agent in MahJax by first cloning a scripted teacher and then fine-tuning with PPO. Imitating a teacher that breaks discard ties by ukeire produced the largest gain, over 200 points per hand. PPO then added about 37 points per hand on average across five seeds. With longer training, one run improved by about 64 points per hand by update 10,300 and by roughly 79 more by update 11,300, then leveled off through update 26,000. The choice of training opponents (self-play, heuristic bots or a mix) made no clear difference. Our best agent averages between $+420$ and $+470$ net points per hand against three of MahJax's heuristic bots. For sparse-reward, multi-player games like Mahjong, our results suggest investing first in what the agent imitates, and then using RL to refine it.
 
 \begin{thebibliography}{9}
 \bibitem{suphx} J.~Li, S.~Koyamada, Q.~Ye, G.~Liu, C.~Wang, R.~Yang, L.~Zhao, T.~Qin, T.-Y.~Liu, and H.-W.~Hon. Suphx: Mastering Mahjong with deep reinforcement learning. \emph{arXiv:2003.13590}, 2020.
