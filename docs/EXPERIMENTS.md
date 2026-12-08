@@ -7,7 +7,11 @@
 
 <a id="findings-through-december-4-2026"></a>
 
-## Findings through December 5, 2026
+<a id="findings-through-december-5-2026"></a>
+
+## Findings through December 7, 2026
+
+Extending newest-only self-play from update 10,300 to 50,000 changed its score against hard bots by **−38.90 points per hand** (paired 95% interval **−93.53 to +15.70**). It won more hands, but its wins earned fewer points on average. The additional training showed no clear gain on the score objective. [Newest-only continuation](#newest-only-continuation-to-update-50000)
 
 For the paper section comparing all three training methods, see the [training opponent comparison](TRAINING_OPPONENT_COMPARISON.md). It includes the common test panel, all six paired score differences and the figure data.
 
@@ -654,6 +658,23 @@ python -u -m scripts.evaluate_agents models/ukeire-teacher-ppo-seed43-update3500
 ```
 
 The results are written to `results/seed43-u35000-hard/paired.csv`, `summary.csv` and `games.csv`. The archived checkpoint is byte-identical to the training folder's `latest.npz` at update 35,000.
+
+## Newest-only continuation to update 50,000
+
+After the three training methods had been compared at update 10,300, the seed-43 newest-only run continued for another 39,700 PPO updates. On December 7, the frozen update-50,000 policy and its own frozen update-10,300 reference each faced three original hard bots on the same 4,096 fresh openings (seeds 34,000,000 through 34,004,095). Each policy played all four seats per opening. The 32,768 saved seat outcomes reproduce both mean scores and the paired interval.
+
+| Newest-only checkpoint | Net points per hand | Hand win rate | Deal-in rate | Mean net points on hands won |
+|---|---:|---:|---:|---:|
+| Update 10,300 | +381.43 | 25.59% | 12.72% | +5,928 |
+| Update 50,000 | +342.52 | 26.73% | 12.92% | +5,559 |
+
+The paired difference (50,000 minus 10,300) was **−38.90 points per hand**. Its 95% percentile bootstrap interval over whole openings was **−93.53 to +15.70** (2,000 resamples). Update 50,000 won 188 more hands across its 16,384 seat outcomes. Its wins paid less on average, and its remaining hands averaged −1,561 points versus −1,526 at update 10,300. These outcomes explain how win frequency rose while mean score fell on this panel. The interval leaves both a decline and a small gain plausible for these fixed policies. Retain update 10,300 for the equal-budget comparison of training opponents. [Paired score](../results/ukeire-recent-only-seed43-u50000/paired.csv) · [Absolute scores and rates](../results/ukeire-recent-only-seed43-u50000/summary.csv)
+
+### Direct play between updates 50,000 and 10,300
+
+Two independently acting copies of each frozen newest-only policy shared a four-player table. Each of the 4,096 fresh openings (seeds 35,000,000–35,004,095) was played with all six ways of assigning two seats to update 50,000. Each checkpoint occupied each seat three times per opening. Across the resulting 24,576 hands, update 50,000 averaged **−33.90** and update 10,300 averaged **−51.33** net points per seat per hand. Both can average below zero because single-hand settlement can leave riichi deposits on the table.
+
+The direct margin (50,000 minus 10,300) was **+17.43 net points per seat per hand** (95% interval **−32.43 to +65.51**). We reproduced it from the four seat scores in each hand, averaging the six assignments per opening and resampling the 4,096 opening means. Against three original hard bots, the same checkpoints differed by **−38.90** (−93.53 to +15.70) on a separate panel. Neither comparison established a strength difference for these two policies. [Direct-play summary](../results/newest-head-to-head-50000-vs-10300/summary.csv) · [Seat-level scores](../results/newest-head-to-head-50000-vs-10300/games.csv)
 
 ## Suggested paper layout
 

@@ -293,6 +293,20 @@ Pass any exported policy or an existing `#history-N` selector to `--against`. Ea
 
 `games.csv` records seed, seat, rules, hands, wins, deal-ins, terminal objective, simulator reward sum, raw points and rank. `summary.csv` reports mean final and net points, total wins and deal-ins as fractions of hands, and match placement frequencies. Mean placement ranges from 1 to 4; lower is better. First-place rate is `place_1_rate`. Single-hand tables report point change and hand win rate; their summary placement fields are empty because a single draw can tie all seats. Deal-level SD appears with at least two independent deals. At eight deals the summary also gives a 95% percentile bootstrap interval for mean net points, resampling deal clusters with all four seats together. Eight deals still give a coarse interval. Use paired per-deal candidate differences and fresh training seeds for final comparisons.
 
+### Direct checkpoint-versus-checkpoint play
+
+To compare two policies at the same four-player table, seat two independently acting copies of each in the six possible assignments per opening. The two policies should use the same single-hand rules and observation encoder. This example compares the newest-only seed-43 checkpoints.
+
+```powershell
+Set-Location 'C:\Projects\Mahjong RL'
+$env:JAX_PLATFORMS = 'cpu'
+$env:JAX_COMPILATION_CACHE_DIR = Join-Path $PWD 'models/.jax-test-cache'
+$run = 'models/ukeire-recent-only-seed43'
+.\.venv\Scripts\python.exe -u -m scripts.evaluate_head_to_head "$run/update-50000.npz" "$run/update-10300.npz" --deals 4096 --seed 35000000 --workers 4 --output results/newest-head-to-head-50000-vs-10300
+```
+
+Rerun the same command to reuse complete 64-opening blocks. In `summary.csv`, `paired_net_points` is the first checkpoint's average net points per seat per hand minus the second's. The 95% interval resamples whole openings after averaging the six assignments. `games.csv` lists the two candidate seats (numbered 0–3) and the four individual scores for every hand.
+
 ## Part I — Play in the browser
 
 ```powershell

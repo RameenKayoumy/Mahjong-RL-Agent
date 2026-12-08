@@ -49,4 +49,6 @@ The conclusion applies to single-hand points against this fixed opponent. To det
 
 ## Underlying records and figure
 
+A later newest-only continuation to update 50,000 averaged 38.90 fewer points per hand than its own update-10,300 checkpoint on a separate matched panel (95% interval −93.53 to +15.70). The three-method comparison above uses the common 10,300-update budget. [Continuation results](EXPERIMENTS.md#newest-only-continuation-to-update-50000)
+
 The main tables use the December 5 hand records in `results/ukeire-hard-only-seed43-u10300/games.csv`. The same run's `summary.csv` contains absolute scores and rates. Its `paired.csv` contains the three planned hard-only contrasts. The accompanying repository CSV contains the four-seat mean net score for each candidate on each opening, sufficient to reproduce all six paired score estimates and intervals without simulating games. To regenerate Figure 1 from the repository root, run `.\.venv\Scripts\python.exe -m report.figures.plot_opponent_comparison`. [Figure data](../report/figures/opponent-comparison-deals.csv) · [Plotting code](../report/figures/plot_opponent_comparison.py)
