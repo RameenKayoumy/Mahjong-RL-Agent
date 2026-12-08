@@ -183,6 +183,7 @@ Three further changes failed to improve on the PPO baseline:
 \item \textbf{Full-hand returns.} Setting GAE $\lambda = 1$ instead of $0.95$ changed score by $-28.5$ points per hand ($-62.2$ to $+5.2$).
 \item \textbf{Richer critic.} Adding six public hand-quality features to the critic raised its explained variance, from 3.19\% to 4.10\% for one seed and from 2.82\% to 3.79\% for the other. The actors' scores did not improve ($-5.7$, interval $-38.1$ to $+29.3$).
 \item \textbf{Rollout-trained discard scorer.} A scorer trained on simulated alternative discards changed 72.9\% of eligible discards when it was allowed to intervene. It lost $544.4$ points per complete hand against the frozen PPO policy ($-643.9$ to $-446.9$, 2,048 deals).
+\item \textbf{Longer runs.} We tried training to 50,000 updates with self-play, but we did not see noticeable improvements versus training to 11,300 updates. 
 \end{itemize}
 
 \subsection{Transfer to stronger opponents}
@@ -207,13 +208,16 @@ PPO seed 43, update 26,000$^{*}$ & Update 11,300 & $-22.04$ & $[-69.09, +26.60]$
 Mixed league, update 10,300$^{*}$ & Starting clone & $+108.58$ & $[+60.74, +158.12]$ \\
 Self-play only, update 10,300$^{*}$ & Mixed league, update 10,300 & $+20.65$ & $[-30.14, +71.13]$ \\
 Hard bots only, update 10,300$^{*}$ & Mixed league, update 10,300 & $-0.09$ & $[-50.81, +46.36]$ \\
+Decreasing KL, update 2827 & Update 11,300 & $+152.0$ & $[-17.8, 312.5]$\\
 \bottomrule
 \end{tabular}
 \caption{Main paired comparisons against three original hard bots. Rows marked $^{*}$ share one panel of 4,096 fresh deals; every other row uses its own panel.}
 \label{tab:summary}
 \end{table}
 
-Most of the agent's strength came from imitation of a better teacher, whose ukeire tie-break the student could only use when given the same feature. PPO then added a smaller and consistent but statistically marginal gain at the 460-update budget. One long run kept improving to about update 11,300 and then leveled off through update 26,000. Its update-11,300 checkpoint is our strongest agent, averaging between $+420$ and $+470$ net points per hand against three original MahJax hard bots on two fresh deal panels. Self-play, hard-only and mixed training opponents all improved clearly on the clone, with no clear winner among them.
+Most of the agent's strength came from imitation of a better teacher, whose ukeire tie-break the student could only use when given the same feature. PPO then added a smaller and consistent but statistically marginal gain at the 460-update budget. One long run kept improving to about update 11,300 and then leveled off through update 26,000. We found the best results training with decreasing KL from a clone of update 10,300, averaging between $+349.5$ and $+6821.$ net points per hand against three original MahJax hard bots on two fresh deal panels. Self-play, hard-only and mixed training opponents all improved clearly on the clone, with no clear winner among them.
+
+We did find noticeable improvements using decreasing KL versus training PPO with more updates. However, we found that it only pushed back the plateau and, even with the limited number of updates we did, we found decreasing gains.
 
 \section{Discussion and Limitations}
 
@@ -229,9 +233,7 @@ Most of the agent's strength came from imitation of a better teacher, whose ukei
 \item \textbf{Time constraints.} We would have liked to train the agent against 50\% hard bots and 50\% recent snapshots to compare it with our other runs, but we were not able to do so with the resources we had within the allotted time.
 \end{itemize}
 
-\paragraph{Future work.} Natural next steps are more long-run seeds, a gradually decaying KL penalty, a larger or recurrent network, privileged-information guidance as in Suphx, mor
-
-e training scenarios, and training for full-match placement.
+\paragraph{Future work.} Natural next steps are more long-run seeds, a larger or recurrent network, privileged-information guidance as in Suphx, more training scenarios, and training for full-match placement.
 
 \section{Conclusion}
 
